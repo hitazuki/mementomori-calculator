@@ -96,25 +96,21 @@ test('zero-price packs use contained paid diamonds as denominator', () => {
   assert.equal(pack.ce, pack.value / 100)
 })
 
-test('monthly card includes 30 days of diamonds, sweeps, and recharge value', () => {
+test('monthly card includes diamonds, sweeps, EXP orbs, and recharge value', () => {
+  const permanentPacks = JSON.parse(readFileSync(new URL('../src/constants/permanentPacks.json', import.meta.url), 'utf8'))
+  const monthlyCard = permanentPacks.find(pack => pack.name === '月卡')
   const monthlyScores = normalizeScores({
     ...scores,
     '[1,1]': { name: 'Free Diamond', score: 1, batch: 1, iconId: 9 },
     '[99,1]': { name: 'Daily Free Sweep', score: 30, batch: 1, iconId: 9 },
   })
-  const [pack] = calculatePackCE([{
-    name: 'Monthly Card',
-    price: 1_000,
-    items: [
-      { ItemType: 2, ItemId: 1, ItemCount: 500 },
-      { ItemType: 1, ItemId: 1, ItemCount: 4_500 },
-      { ItemType: 99, ItemId: 1, ItemCount: 30 },
-    ],
-  }], monthlyScores)
+  const [pack] = calculatePackCE([monthlyCard], monthlyScores)
 
-  assert.equal(pack.originalValue, 5_900)
+  const expOrb = pack.items.find(item => item.itype === 10 && item.iid === 6)
+  assert.equal(expOrb.qty, 117)
+  assert.equal(pack.originalValue, 7_070)
   assert.equal(pack.rechargeValue, 600)
-  assert.equal(pack.value, 6_500)
+  assert.equal(pack.value, 7_670)
 })
 
 test('contract privilege uses equivalent benefits without recharge value', () => {

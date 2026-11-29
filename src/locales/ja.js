@@ -485,6 +485,7 @@ export default {
   origin_quest: "メインクエスト",
   origin_unknown: "不明",
   origin_monthly_card: "マンスリーカード",
+  packMonthlyCardExpBonusNote: "経験珠（1時間）117個は、30日間の経験値15%ボーナスを換算したものです。",
   sourceTypeEvent: "イベントパック",
   origin_unity_mission_pack: "団結ミッションパック",
   packUnityMissionNote: "1日1回限定。団結ミッションチケット×4は現在価値に含めません。団結の箱は未鑑定ルーンLv3×20、聖装鋼×1300、ボスチケット×8、無窮の塔チケット×8、上級封印の鍵×10のうち合計価値が最も高い報酬で計算します。",

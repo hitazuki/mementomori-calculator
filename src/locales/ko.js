@@ -479,6 +479,7 @@ export default {
   origin_quest: "메인 퀘스트",
   origin_unknown: "알 수 없음",
   origin_monthly_card: "월정액 카드",
+  packMonthlyCardExpBonusNote: "경험치 구슬(1시간) 117개는 30일간의 경험치 15% 보너스를 환산한 수량입니다.",
   sourceTypeEvent: "이벤트 패키지",
   origin_unity_mission_pack: "단합 미션 팩",
   packUnityMissionNote: "매일 1회 한정. 단합 미션 티켓 ×4는 현재 가치에 포함하지 않습니다. 단합의 상자는 미감정 룬 Lv3 ×20, 성장강 ×1300, 보스 티켓 ×8, 무한의 탑 티켓 ×8, 상급 봉인의 열쇠 ×10 중 총가치가 가장 높은 보상으로 계산합니다.",

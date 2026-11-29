@@ -733,6 +733,7 @@ export default {
   origin_quest: "Main Quest",
   origin_unknown: "Unknown",
   origin_monthly_card: "Monthly Card",
+  packMonthlyCardExpBonusNote: "The 117 one-hour EXP orbs represent the 15% EXP bonus over 30 days.",
   sourceTypeEvent: "Event Packs",
   origin_unity_mission_pack: "United Missions Pack",
   packUnityMissionNote: "Daily limit: 1. United Missions Tickets ×4 currently have no value assigned. The United Missions Chest uses the highest total value among Mystery Runes Lv 3 ×20, Holy Fragments ×1300, Boss Tickets ×8, Tickets of Infinity ×8, or Gold Keys ×10.",

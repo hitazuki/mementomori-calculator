@@ -591,6 +591,9 @@
   {
     "name": "月卡",
     "price": 1000,
+    "noteKeys": [
+      "packMonthlyCardExpBonusNote"
+    ],
     "items": [
       {
         "ItemType": 2,
@@ -601,6 +604,11 @@
         "ItemType": 1,
         "ItemId": 1,
         "ItemCount": 4500
+      },
+      {
+        "ItemType": 10,
+        "ItemId": 6,
+        "ItemCount": 117
       },
       {
         "ItemType": 99,

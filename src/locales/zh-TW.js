@@ -730,6 +730,7 @@ export default {
   origin_quest: "主線通關",
   origin_unknown: "未知",
   origin_monthly_card: "月卡",
+  packMonthlyCardExpBonusNote: "117 個經驗珠（1小時）為 30 天經驗 15% 加成的換算值。",
   sourceTypeEvent: "活動禮包",
   origin_unity_mission_pack: "團結任務組合包",
   packUnityMissionNote: "每日限購1次。團結任務券×4暫不計價值；團結寶箱依未鑑定符石Lv3×20、聖裝鋼×1300、首領挑戰券×8、無窮之塔挑戰券×8、上級封印鑰匙×10中總價值最高的一項估算。",
