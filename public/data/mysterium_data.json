@@ -2376,5 +2376,28 @@
       }
     ],
     "baseParams": []
+  },
+  {
+    "id": 105,
+    "nameKey": "[CharacterCollectionName105]",
+    "reqCids": [
+      158,
+      0
+    ],
+    "params": [
+      {
+        "ptype": 16,
+        "nameKey": "[BattleParameterTypeDebuffResist]",
+        "ctype": 2,
+        "val": 150
+      },
+      {
+        "ptype": 13,
+        "nameKey": "[BattleParameterTypeDefense]",
+        "ctype": 2,
+        "val": 100
+      }
+    ],
+    "baseParams": []
   }
 ]

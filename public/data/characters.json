@@ -964,5 +964,12 @@
     "name2Key": null,
     "elementType": 4,
     "isLimited": true
+  },
+  "158": {
+    "id": 158,
+    "nameKey": "[CharacterName158]",
+    "name2Key": "[CharacterSubName158]",
+    "elementType": 2,
+    "isLimited": true
   }
 }
