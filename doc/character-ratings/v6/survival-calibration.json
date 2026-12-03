@@ -2097,6 +2097,15 @@
         "preservedStatesHash": "2cf83422f32f7eb5a8a449b030f6071292c044ad0f4cf457b2fafd2800cd8e77"
       },
       "reviewedAt": "2026-11-16"
+    },
+    "158": {
+      "sourceHash": "ed606bb37fbe4d5ebd60fc7f1b47bb3190b974d3c240bf5ee0be585e20e505a8",
+      "reviewedAt": "2026-12-03",
+      "burstBase": 4,
+      "sustain": 2,
+      "burstState": 0,
+      "sustainState": 3,
+      "note": "开局127%为有限容量2档；结合一次阈值屏障与首轮结束条件盾评4分。持续底座102%为0档；计前4回合防御和有限护盾的有效窗口，自损且无自产回复，综合2分。"
     }
   }
 }

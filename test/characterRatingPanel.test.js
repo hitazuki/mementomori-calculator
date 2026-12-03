@@ -38,8 +38,10 @@ test('life and attribute shields use the confirmed ratios and separate weapon li
 test('panel recalibration preserves historical stages and the three auxiliary axes',()=>{
   const records=read('../doc/character-ratings/v6/review.json').records,baseline=read('../doc/character-ratings/v6/panel-baseline.json').records
   for(const r of records){
-    assert.equal(r.sourceHash,baseline[r.id].sourceHash)
-    assert.equal(createHash('sha256').update(JSON.stringify(r.axes.slice(4))).digest('hex'),baseline[r.id].auxiliaryAxesHash)
+    if (baseline[r.id]) {
+      assert.equal(r.sourceHash,baseline[r.id].sourceHash)
+      assert.equal(createHash('sha256').update(JSON.stringify(r.axes.slice(4))).digest('hex'),baseline[r.id].auxiliaryAxesHash)
+    }
     assert.equal(r.outputCalibration.panel.version,p.version)
     assert.ok(Object.values(r.output.stages).every(s=>!s.config.panelVersion))
     for(const samples of Object.values(r.outputCalibration.samples)){

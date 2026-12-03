@@ -21,7 +21,7 @@ import { referenceFor } from './lib/characterRatingV5.mjs'
 import { survivalCalibrationReference, survivalCalibrationReport } from './lib/characterSurvivalCalibration.mjs'
 import { panelSurvivalStates } from './lib/characterPanelSurvival.mjs'
 import { CHARACTER_RATING_PANEL } from '../src/utils/characterRatingPanel.js'
-import { panelCalibrationReport } from './lib/characterPanelReport.mjs'
+import { panelBaseline, panelCalibrationReport } from './lib/characterPanelReport.mjs'
 
 const root=new URL('../',import.meta.url), read=p=>JSON.parse(fs.readFileSync(new URL(p,root),'utf8'))
 const catalog=readCharacterCatalog(new URL('public/data/character-catalog/',root)).characters
@@ -108,7 +108,8 @@ const records=catalog.filter(c=>previous.some(r=>r.id===c.id)||newCharacters[c.i
   const conditionReason=outputCalibration.special?(outputCalibration.conditionReason??'特殊条件取折中伤害。'):''
   const tagsForOutput=[...(outputCalibration.events4?['自伤／主动回复按4次事件。']:[]),...(outputCalibration.rounds?['回合成长按前两行动实际回合。']:[]),...(conditionReason?[conditionReason]:[])]
   reasons[0]='等效技能倍率（早期两行动平均）：单敌'+equivalent(outputCalibration.burstTotals[0]/2)+'、五敌总计'+equivalent(outputCalibration.burstTotals[1]/2)+'。'+tagsForOutput.join('')
-  reasons[1]='等效技能倍率（成熟两行动平均）：单敌'+equivalent(outputCalibration.lateActions[0])+'、五敌总计'+equivalent(outputCalibration.lateActions[1])+'。'+(outputCalibration.events4?'自伤／主动回复成长取满层。':'')+(outputCalibration.rounds?'回合成长按成熟回合及到期状态。':'')+conditionReason
+  reasons[1]='等效技能倍率（成熟两行动平均）：单敌'+equivalent(outputCalibration.lateActions[0])+'、五敌总计'+equivalent(outputCalibration.lateActions[1])+'。'+(outputCalibration.events4?'自伤／主动回复成长取满层。':'')+(outputCalibration.rounds?'回合成长按成熟回合及到期状态。':'')+(outputCalibration.lateConditionReason??conditionReason)
+  if(authored?.defenseCopy) [reasons[2],reasons[3]]=authored.defenseCopy
   if(calibration.sustainWindow){
     const w=calibration.sustainWindow,ref=calibration.sustainReference,after=calibration.afterExpiryReference
     reasons[3]=`等效生命（护盾耗尽后）：前${w.throughRound}回合物理${equivalent(ref.physical)}、魔法${equivalent(ref.magic)}；第${w.throughRound+1}回合后${equivalent(after.capacity)}。${w.reason}`
@@ -124,10 +125,11 @@ const records=catalog.filter(c=>previous.some(r=>r.id===c.id)||newCharacters[c.i
     comparison:{groupBenchmark:3,burstAnchors,lateAnchors,lowerBands:floors,matureBands:bases,openingBand,quickBand,penalties}},
     survival:{...old.survival,...(targetAvoidance[c.id]?{targetAvoidance:targetAvoidance[c.id],effectiveSustain:life.replenishment+'；'+life.afterExpiry}:{}),panel:CHARACTER_RATING_PANEL,legacyStates:legacyFinite,calibration,initiative,shortTermProtection:life.activeWindow,states:finite,scoringScenario:'neutral',peakOrdinaryCapacity:peak,burstScore:defense[0],sustainScore:defense[1]}}
 })
-if(records.length!==138) throw new Error('Expected all 138 characters')
-writeGeneratedFile(new URL('output-calibration.md',folder),outputCalibrationReport(records))
-writeGeneratedFile(new URL('panel-recalibration.md',folder),panelCalibrationReport(records))
-writeGeneratedFile(new URL('survival-calibration.md',folder),survivalCalibrationReport(records))
+if(records.length!==139) throw new Error('Expected all 139 characters')
+const baselineRecords=records.filter(r=>panelBaseline.records[r.id])
+writeGeneratedFile(new URL('output-calibration.md',folder),outputCalibrationReport(baselineRecords))
+writeGeneratedFile(new URL('panel-recalibration.md',folder),panelCalibrationReport(baselineRecords))
+writeGeneratedFile(new URL('survival-calibration.md',folder),survivalCalibrationReport(baselineRecords))
 const collection=(metadata,key,rows)=>JSON.stringify(metadata,null,2).slice(0,-2)+`,\n  "${key}": [\n`+rows.map(r=>'    '+JSON.stringify(r)).join(',\n')+'\n  ]\n}\n'
 writeGeneratedFile(new URL('review.json',folder),collection({rubricVersion:RATING_VERSION,burstAnchors,lateAnchors},'records',records))
 const inversions=[]
@@ -140,8 +142,8 @@ for(const key of ['burst','late','toughness','survival']) for(const a of records
 }
 writeGeneratedFile(new URL('inversions.json',folder),collection({rubricVersion:RATING_VERSION,count:inversions.length},'pairs',inversions))
 writeGeneratedFile(new URL('doc/character-ratings/reviews.txt',root),records.map(r=>[r.id,r.axes.map(a=>a.score).join(','),...r.axes.map(a=>a.reason),r.conditions,r.tags].join('|')).join('\n')+'\n')
-writeGeneratedFile(new URL('changes.md',folder),'# 七维评分 v6\n\n旧维度不能逐项相减。保留旧六维，并列新七维；范围仅为已审核的有限样本。138名角色、966项评分。\n\n|角色|旧：单/群/生存/防护/辅助/干扰|新：爆发/后期/爆防/生存/防护/辅助/干扰|基础→后期 单敌每行动等效技能倍率|\n|---|---|---|---|\n'+records.map(r=>`|${r.id} ${r.name}|${previous.find(p=>p.id===r.id)?.axes.map(a=>a.score).join('/')??'新增，无旧评分'}|${r.axes.map(a=>a.score).join('/')}|${equivalent(r.output.stages.lower.snapshots[0].perAction)}→${equivalent(r.output.stages.mature.snapshots[0].perAction)}|`).join('\n')+'\n')
+writeGeneratedFile(new URL('changes.md',folder),'# 七维评分 v6\n\n旧维度不能逐项相减。保留旧六维，并列新七维；范围仅为已审核的有限样本。139名角色、973项评分。\n\n|角色|旧：单/群/生存/防护/辅助/干扰|新：爆发/后期/爆防/生存/防护/辅助/干扰|基础→后期 单敌每行动等效技能倍率|\n|---|---|---|---|\n'+records.map(r=>`|${r.id} ${r.name}|${previous.find(p=>p.id===r.id)?.axes.map(a=>a.score).join('/')??'新增，无旧评分'}|${r.axes.map(a=>a.score).join('/')}|${equivalent(r.output.stages.lower.snapshots[0].perAction)}→${equivalent(r.output.stages.mature.snapshots[0].perAction)}|`).join('\n')+'\n')
 console.log(`Reviewed ${records.length} characters / ${records.length*RATING_AXES.length} axes`)
-writeGeneratedFile(new URL('initiative-changes.md',folder),'# 行动防护速度修订\n\n仅调整爆发防御，爆发输出及其余维度不变。全池138名已检查；下表列出行动依赖项，含分数不变者。速度是同养成、无外援的编辑参照，不是实战先手保证。\n\n|角色|基础→有效开启速度|爆发防御原分→新分|开启条件与保底|\n|---|---|---|---|\n'+records.filter(r=>r.survival.initiative.gate).map(r=>{const a=r.survival.initiative;return `|${r.id} ${r.name}|${a.baseSpeed}→${Math.round(a.effectiveSpeed)}|${a.baseScore}→${a.score}|${a.note}|`}).join('\n')+'\n')
+writeGeneratedFile(new URL('initiative-changes.md',folder),'# 行动防护速度修订\n\n仅调整爆发防御，爆发输出及其余维度不变。全池139名已检查；下表列出行动依赖项，含分数不变者。速度是同养成、无外援的编辑参照，不是实战先手保证。\n\n|角色|基础→有效开启速度|爆发防御原分→新分|开启条件与保底|\n|---|---|---|---|\n'+records.filter(r=>r.survival.initiative.gate).map(r=>{const a=r.survival.initiative;return `|${r.id} ${r.name}|${a.baseSpeed}→${Math.round(a.effectiveSpeed)}|${a.baseScore}→${a.score}|${a.note}|`}).join('\n')+'\n')
 
-writeGeneratedFile(new URL('targeting-review.md',folder),'# 全角色输出目标结构审阅\n\n138名角色。按主动技能选敌、重复单位及条件分支判定；不按倍率大小、单群伤害比或评分判定。普通攻击不用于改变定位。条件分支列在技能依据中，不代表必定触发。此标签不衡量伤害强弱。\n\n|ID|角色|输出特点|技能分布|\n|---|---|---|---|\n'+records.map(r=>`|${r.id}|${r.name}|${r.output.role}|${r.output.targeting.detail}|`).join('\n')+'\n')
+writeGeneratedFile(new URL('targeting-review.md',folder),'# 全角色输出目标结构审阅\n\n139名角色。按主动技能选敌、重复单位及条件分支判定；不按倍率大小、单群伤害比或评分判定。普通攻击不用于改变定位。条件分支列在技能依据中，不代表必定触发。此标签不衡量伤害强弱。\n\n|ID|角色|输出特点|技能分布|\n|---|---|---|---|\n'+records.map(r=>`|${r.id}|${r.name}|${r.output.role}|${r.output.targeting.detail}|`).join('\n')+'\n')

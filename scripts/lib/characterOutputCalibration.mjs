@@ -36,6 +36,9 @@ export function outputCalibrationReference(c,stages,hash,output) {
   if(!base)throw Error('Missing four-event sample '+c.id)
   let burst=metric(base).burst,late=metric(stages.mature).late
   const samples={burst:[{config:base.config,weight:1}],late:[{config:stages.mature.config,weight:1}]}
+  if(review.burstStages) {
+    samples.burst=review.burstStages.map(key=>({config:stages[key].config,weight:1/review.burstStages.length}))
+  }
   if(midpoint.has(c.id)) {
     const low=review.events4?base:stages.opening
     const high=review.events4?base:stages.mature
@@ -83,9 +86,10 @@ export function outputCalibrationReference(c,stages,hash,output) {
     panel:CHARACTER_RATING_PANEL,baseDamage:PANEL_BASE_DAMAGE,
     events4:review.events4,rounds:review.rounds,special:review.special,note:review.note,samples,expiryValues,
     ...(review.conditionReason?{conditionReason:review.conditionReason}:{}),
+    ...(review.lateConditionReason?{lateConditionReason:review.lateConditionReason}:{}),
     burstTotals,lateActions,cycleActions,windowActions:2,normalized,
     scores:[outputBand(normalized.burst,'burst'),outputBand(normalized.late,'late')],
-    previousScores:review.previousAxes.map(a=>a.score)}
+    previousScores:review.previousAxes?.map(a=>a.score)??[]}
 }
 
 export function outputCalibrationReport(records) {

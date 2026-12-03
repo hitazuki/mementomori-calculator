@@ -144,7 +144,7 @@ test('Cusie reviewed weapon stats affect output and finite shields without treat
 })
 
 test('all seven-axis ratings retain reproducible lower, opening, mature and upper samples',()=>{
-  assert.equal(reviews.length,138)
+  assert.equal(reviews.length,139)
   assert.equal(RATING_AXES.length,7)
   for(const r of reviews){
     assert.deepEqual(r.axes.map(a=>a.key),RATING_AXES)
@@ -156,7 +156,9 @@ test('all seven-axis ratings retain reproducible lower, opening, mature and uppe
     assert.ok(r.output.ranges.every(r=>Number.isFinite(r.minimum)&&r.maximum>=r.minimum))
     // Historical stage bands stay reproducible; current linear scores have a
     // different unit and must not be compared with the archived ordinal floor.
-    assert.ok(r.outputCalibration.previousScores[1]>=Math.max(...r.output.comparison.lowerBands))
+    if (r.outputCalibration.previousScores.length) {
+      assert.ok(r.outputCalibration.previousScores[1]>=Math.max(...r.output.comparison.lowerBands))
+    }
     const published=read(`../public/data/character-ratings/${r.id}.json`)
     assert.deepEqual(published.axes.map(a=>a.score),r.axes.map(a=>a.score))
     assert.deepEqual(published.quantitative.finalOutput,r.output)

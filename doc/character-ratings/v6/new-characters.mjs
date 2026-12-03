@@ -1,6 +1,42 @@
 // New v6 reviews have no historical six-axis scores. All levels and three
 // weapon tiers were reviewed against the catalog; hashes are review evidence.
 export const newCharacters = {
+  158: {
+    sourceHash: 'ed606bb37fbe4d5ebd60fc7f1b47bb3190b974d3c240bf5ee0be585e20e505a8',
+    reviewedAt: '2026-12-03',
+    input: { S1: '6.5,1,5', S2: '4.4,5,0', N: '1,1,1' },
+    effects: { defenseDown: .25 },
+    note: 'S1攻击前降低目标25%防御，S2为随机五段，攻击前仍有冬晴飞鸟的盾才由440%升至880%。',
+    stages: {
+      lower: { effects: { defenseDown: 0 } },
+      opening: { effects: { attack: .5 } },
+      upper: { effects: { attack: .5 }, components: { S2: '8.8,5,0' } },
+      towerOpening: { effects: { attack: .5, defenseDown: .5 }, components: { S2: '8.8,5,0' } },
+      pveReshield: { components: { S2: '8.8,5,0' } },
+    },
+    lifecycle: {
+      activeWindow: 'P1开局自身与附近2名友军防御+50%持续4回合。P2开局1层屏障，可抵消一次达到最大生命20%的伤害。第1回合行动结束才按累计自损发盾。',
+      replenishment: '通用模式发盾1次，自动战斗、挑战首领及无穷之塔第5回合行动结束再发1次。盾持续4回合，数值为全队累计自损的40%，上限为姬璃攻击力的300%。',
+      afterExpiry: '开局防御增益及护盾到期后仅余专武防御；屏障耗尽后无补层，自身两主动各自损两次，无自身回复。',
+    },
+    states: [
+      { label: '开局、首次受击前', effects: { defense: .5 }, evidence: ['P1','P2','stats'] },
+      { label: '首回合仅自身满血自损、生成的盾完整（满血容量参照）', effects: { defense: .5, shieldFixedHp: .144 }, evidence: ['S1','P1','P2'] },
+      { label: '首回合全队累计自损达到上限、生成的盾完整（满血容量参照）', effects: { defense: .5, attack: .5, shieldAttack: 3 }, evidence: ['P1','P2','W'] },
+      { label: '防御增益到期且无护盾', effects: {}, evidence: ['P1','P2','stats'] },
+    ],
+    defenseCopy: [
+      '开局等效生命127%，另有1层屏障，可抵消一次达到最大生命20%的伤害。首回合行动结束才发盾，仅计自身自损时的等效生命（完整护盾）为146%（满血参照）。',
+      '等效生命（护盾耗尽后）前4回合127%，防御增益到期后102%。通用模式仅发一次盾，屏障耗尽后无补层；双主动持续自损。',
+    ],
+    auxiliary: [
+      { key: 'protection', score: 6, reason: '开局给附近2名友军增加50%防御，持续4回合；首回合行动结束再给两人发4回合护盾，盾量依全队自损。指定PvE模式第5回合可再发盾。' },
+      { key: 'support', score: 8, reason: '开局4回合给附近2名友军增加相当于姬璃攻击力50%的攻击和50%命中率。S1对至多5敌先降25%防御，持续4回合、冷却4回合，无穷之塔降幅为50%。' },
+      { key: 'control', score: 0, reason: '技能效果无行动干扰。' },
+    ],
+    conditions: '按最高专武及通用战斗评分。专武暴击+10%为评级，基础有效暴率仍取50%。默认S1减防生效；指定PvE的第5回合补盾和无穷之塔减防强化另列。',
+    tags: 'attack@P1,accuracy@P1,defense@P1+stats,defenseDown@S1,shield@P2+W,barrier@P2',
+  },
   156: {
     sourceHash: 'c223353fb9e5b50e34f564b9405909f1eca086e081a8095ff5a0b6c7e6d7c62c',
     reviewedAt: '2026-10-29',

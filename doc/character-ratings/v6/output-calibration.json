@@ -5815,6 +5815,20 @@
         "reason": "Remote MB added weapon passive stats: ATK 18%, DEF 5%, debuff resistance 10%; skills unchanged. Historical comparison values remain unchanged."
       },
       "reviewedAt": "2026-11-16"
+    },
+    "158": {
+      "sourceHash": "ed606bb37fbe4d5ebd60fc7f1b47bb3190b974d3c240bf5ee0be585e20e505a8",
+      "reviewedAt": "2026-12-03",
+      "events4": false,
+      "rounds": false,
+      "special": true,
+      "burstStages": [
+        "opening",
+        "upper"
+      ],
+      "conditionReason": "S2无盾440%×5、有盾880%×5。两状态伤害取中点，盾留存率未知。",
+      "lateConditionReason": "通用战斗按开局加攻结束、原盾到期的可重复窗口；指定PvE补盾窗口另计。",
+      "note": "早期S1两次自身自损后，在首回合行动结束形成盾；S2两次自损后检查盾，四次事件不会重算首盾。加攻仅前4回合。"
     }
   },
   "reviewedAt": "2026-10-30",
