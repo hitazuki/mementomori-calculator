@@ -1,0 +1,38 @@
+{
+  "formatVersion": 1,
+  "characterId": 158,
+  "slug": "winter-tillie",
+  "build": { "level": 240, "exclusive": "EX3" },
+  "sources": {
+    "activeSkillIds": [158001, 158002],
+    "passiveSkillIds": [158003, 158004],
+    "combatLogs": ["https://static.mentemori.icu/battle-logs/2bdd0568584d4cc2809591e3266b84f6.json"]
+  },
+  "terms": [
+    { "kind": "activeSkill", "sourceId": 158001, "model": "implemented", "summary": "冷却4，先广播两次自损，再给命中目标施加4回合25%可解除防御降低。EX1增至5个随机目标，EX3每目标一次650%魔法伤害。单体木桩只结算一次。" },
+    { "kind": "activeSkill", "sourceId": 158002, "model": "implemented", "summary": "冷却4，先广播两次自损，再检查自己是否持有冬晴飞鸟护盾。有盾880%、无盾440%，随机单体五次。" },
+    { "kind": "passiveSkill", "sourceId": 158003, "model": "implemented", "summary": "开战给自己和相邻两名友军施加两个持续4次目标行动的不可解除状态。加攻按姬璃50%来源攻击；命中与防御保留状态。" },
+    { "kind": "passiveSkill", "sourceId": 158004, "model": "implemented", "summary": "开战保留一层永久不可解除屏障。首回合自身行动结束给自己和相邻两名友军发不可解除盾（EX2），持续4次目标行动。盾只记录状态，讨伐无第5回合补发。" }
+  ],
+  "effectGroups": [
+    { "id": 15800120202, "model": "implemented", "summary": "普通档25%可解除防御降低，讨伐采用此组。" },
+    { "id": 15800120203, "model": "ignored", "summary": "自动战斗与挑战首领25%不可解除档，讨伐不适用。" },
+    { "id": 15800120204, "model": "ignored", "summary": "无穷之塔50%档，塔日志类别3，讨伐不适用。" },
+    { "id": 15800300101, "model": "ignored", "summary": "20%来源攻击的低技能档。" },
+    { "id": 15800330101, "model": "implemented", "summary": "50%来源攻击，日志类别4，施加给自身和邻位时值相同。" },
+    { "id": 15800320101, "model": "implemented", "summary": "50%命中与防御的同一个状态组，日志类别4，保留状态。" },
+    { "id": 15800400101, "model": "implemented", "summary": "首回合行动结束发盾，日志类别4、持续4。" },
+    { "id": 15800420101, "model": "ignored", "summary": "额外模式盾组，拉表不补发第5回合护盾。" },
+    { "id": 15800430201, "model": "implemented", "summary": "单层多重屏障，日志类别4、持续9999。保留状态。" }
+  ],
+  "ignored": [
+    { "key": "raidIgnoredDefenseBuff", "summary": "保留友方加防所在状态，木桩不计算来伤。" },
+    { "key": "raidIgnoredHitRateUp", "summary": "保留命中率所在状态，木桩沿用确定命中。" },
+    { "key": "raidIgnoredBarrierDamageNullification", "summary": "保留单层屏障，木桩不模拟抵消或消耗。" },
+    { "key": "raidIgnoredWinterTillieShieldAmount", "summary": "保留自损事件与护盾状态，木桩不模拟实际生命损失、盾量、吸收与破盾。" }
+  ],
+  "unresolved": [
+    "已提供战报是无穷之塔、无专武，姬璃第1回合退场。讨伐模式档、最高专武覆盖范围及两个S2倍率档依据Master。",
+    "战报未隔离更早开战攻击Buff及第5回合额外发盾的组ID。来源攻击沿用现有讨伐符号项；额外发盾不适用讨伐。"
+  ]
+}

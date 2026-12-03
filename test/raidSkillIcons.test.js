@@ -29,5 +29,5 @@ test('all raid skill slots share verified local icons across all five languages'
       }
     }
   }
-  assert.equal(checked.size, 212)
+  assert.equal(checked.size, 216)
 })

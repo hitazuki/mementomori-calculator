@@ -1,5 +1,6 @@
 import superbiaElfriede from './superbiaElfriede.js'
 import lamis from './lamis.js'
+import winterTillie from './winterTillie.js'
 import florence from './florence.js'
 import fenrir from './fenrir.js'
 import luke from './luke.js'
@@ -107,6 +108,7 @@ export const RAID_TABLE_CHARACTER_IDS = Object.freeze({
   HOLY_LANCE_ALEXANDRA: 155,
   SUPERBIA_ELFRIEDE: 156,
   LAMIS: 157,
+  WINTER_TILLIE: 158,
 })
 
 export const RAID_TABLE_ROSTER = Object.freeze([
@@ -163,6 +165,7 @@ export const RAID_TABLE_ROSTER = Object.freeze([
   RAID_TABLE_CHARACTER_IDS.HOLY_LANCE_ALEXANDRA,
   RAID_TABLE_CHARACTER_IDS.SUPERBIA_ELFRIEDE,
   RAID_TABLE_CHARACTER_IDS.LAMIS,
+  RAID_TABLE_CHARACTER_IDS.WINTER_TILLIE,
 ])
 
 export const RAID_TABLE_CHARACTER_JOB_FLAGS = Object.freeze({
@@ -219,9 +222,10 @@ export const RAID_TABLE_CHARACTER_JOB_FLAGS = Object.freeze({
   155: RAID_JOB_FLAGS.WARRIOR,
   156: RAID_JOB_FLAGS.WARRIOR,
   157: RAID_JOB_FLAGS.MAGE,
+  158: RAID_JOB_FLAGS.MAGE,
 })
 
-const definitions = [florence, fenrir, luke, merlyn, mertillier, rustica, artoria, liberia, springShizu, morgana, lucille, frack, guinevere, liebes, mifri, popri, cattleyya, merlan, tama, mowano, carol, asahi, milla, eidene, pola, yildiz, winterStella, aishe, lilicotte, cordie, summerSabrina, regina, flowerNatasha, candyCerberus, witchPaladia, witchIllya, lunalynn, armstrong, valeriede, aa, sivi, eirene, shiloh, matilda, warmMemorySoltina, artie, twilightFlorence, apostleRosalie, goldenArtoria, twilightFortina, holyLanceAlexandra, superbiaElfriede, lamis]
+const definitions = [florence, fenrir, luke, merlyn, mertillier, rustica, artoria, liberia, springShizu, morgana, lucille, frack, guinevere, liebes, mifri, popri, cattleyya, merlan, tama, mowano, carol, asahi, milla, eidene, pola, yildiz, winterStella, aishe, lilicotte, cordie, summerSabrina, regina, flowerNatasha, candyCerberus, witchPaladia, witchIllya, lunalynn, armstrong, valeriede, aa, sivi, eirene, shiloh, matilda, warmMemorySoltina, artie, twilightFlorence, apostleRosalie, goldenArtoria, twilightFortina, holyLanceAlexandra, superbiaElfriede, lamis, winterTillie]
 export const RAID_TABLE_CHARACTERS = Object.freeze(Object.fromEntries(definitions.map(character => [character.id, Object.freeze({
   ...character,
   jobFlags: RAID_TABLE_CHARACTER_JOB_FLAGS[character.id],

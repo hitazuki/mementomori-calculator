@@ -41,6 +41,65 @@ function action(result, turn, id) {
   return result.rounds[turn - 1].actions.find(item => item.actorId === id)
 }
 
+test('Winter Tillie applies pre-hit DEF down and checks her own shield after self-damage events', () => {
+  const { WINTER_TILLIE } = RAID_TABLE_CHARACTER_IDS
+  const lineup = [WINTER_TILLIE]
+  const result = simulateRaidTable({ lineup, attackPriority: lineup, turns: 6 })
+  const first = action(result, 1, WINTER_TILLIE)
+  const [hit] = first.damageSteps
+  assert.equal(first.damageSteps.length, 1)
+  assert.equal(hit.originalTargetCount, 5)
+  assert.equal(hit.percent, 650)
+  assert.equal(hit.damageType, 'mag')
+  const debuff = hit.bossStatusBefore.find(status => status.sourceId === WINTER_TILLIE)
+  assert.equal(debuff.effectGroupId, 15800120202)
+  assert.equal(debuff.defenseRatePerStack, -0.25)
+  assert.equal(debuff.remainingRounds, 4)
+  assert.equal(debuff.statusClass, RAID_STATUS_CLASSES.REMOVABLE_DEBUFF)
+  const statuses = record => record[WINTER_TILLIE].statuses
+  const hasShield = record => statuses(record).some(status => status.effectGroupId === 15800400101)
+  assert.equal(hasShield(first.statusSnapshotAtDamage), false)
+  assert.equal(hasShield(first.statusSnapshotAfterAction), true)
+  assert.equal(hasShield(action(result, 5, WINTER_TILLIE).statusSnapshotAfterAction), false)
+  for (const [turn, percent] of [[2, 880], [6, 440]]) {
+    const s2 = action(result, turn, WINTER_TILLIE)
+    assert.equal(s2.actionKey, 's2')
+    assert.deepEqual(s2.damageSteps.map(step => step.percent), Array(5).fill(percent))
+  }
+})
+
+test('Winter Tillie applies separate opening states and a one-time shield to adjacent allies', () => {
+  const { WINTER_TILLIE } = RAID_TABLE_CHARACTER_IDS
+  const lineup = [LUKE, WINTER_TILLIE, ARTORIA, CORDIE]
+  const result = simulateRaidTable({ lineup, attackPriority: lineup, turns: 6, bossTemplateId: 'five-targets' })
+  const opening = result.battleStartEffects.filter(effect => effect.sourceId === WINTER_TILLIE)
+  for (const group of [15800330101, 15800320101]) {
+    const effects = opening.filter(effect => effect.effectGroupId === group)
+    assert.deepEqual(effects.map(effect => effect.targetId), [WINTER_TILLIE, LUKE, ARTORIA])
+    assert.ok(effects.every(effect => effect.duration === 4 && !effect.countsTowardBuffCount))
+  }
+  assert.ok(opening.filter(effect => effect.effectGroupId === 15800330101).every(
+    effect => effect.symbolicModifiers[0].coefficient === 0.5 && effect.symbolicModifiers[0].sourceId === WINTER_TILLIE,
+  ))
+  assert.equal(opening.find(effect => effect.effectGroupId === 15800430201).duration, null)
+  const first = action(result, 1, WINTER_TILLIE)
+  assert.equal(new Set(first.damageSteps.map(step => step.targetId)).size, 5)
+  assert.ok(first.damageSteps.every(step => step.bossStatusBefore.some(
+    status => status.effectGroupId === 15800120202 && status.sourceId === WINTER_TILLIE,
+  )))
+  const shieldGrants = first.effectsApplied.filter(effect => effect.effectGroupId === 15800400101)
+  assert.deepEqual(shieldGrants.map(effect => effect.targetId), [WINTER_TILLIE, LUKE, ARTORIA])
+  assert.ok(shieldGrants.every(effect => effect.phase === 'actionEnd' && effect.duration === 4 && !effect.countsTowardBuffCount))
+  assert.equal(action(result, 5, WINTER_TILLIE).effectsApplied.some(effect => effect.effectGroupId === 15800400101), false)
+  for (const turn of [1, 2]) {
+    const selfDamageResponses = action(result, turn, WINTER_TILLIE).effectsApplied.filter(
+      effect => effect.type === 'counter' && effect.id === 'artoria-justice',
+    )
+    assert.equal(selfDamageResponses.length, 2)
+    assert.ok(selfDamageResponses.every(effect => effect.phase === 'beforeDamage'))
+  }
+})
+
 test('Lamis applies shields before Guidance and uses the round action order for passives', () => {
   const { LAMIS } = RAID_TABLE_CHARACTER_IDS
   const lineup = [LAMIS, MERLAN, LUKE]
@@ -299,15 +358,15 @@ test('configured rates and attack snapshots reject invalid definitions at compil
   }
 })
 
-test('roster exposes fifty-three characters and the original five remain the default lineup', () => {
-  assert.equal(RAID_TABLE_ROSTER.length, 53)
+test('roster exposes fifty-four characters and the original five remain the default lineup', () => {
+  assert.equal(RAID_TABLE_ROSTER.length, 54)
   assert.deepEqual(RAID_ELEMENTS, { BLUE: 1, RED: 2, GREEN: 3, YELLOW: 4, LIGHT: 5, DARK: 6 })
   assert.equal(RAID_TABLE_CHARACTERS[LIBERIA].element, RAID_ELEMENTS.LIGHT)
   assert.deepEqual(DEFAULT_RAID_LINEUP, [FLORENCE, FENRIR, LUKE, MERLYN, MERTILLIER])
   assert.deepEqual(DEFAULT_RAID_ATTACK_PRIORITY, [FLORENCE, FENRIR, LUKE, MERLYN, MERTILLIER])
   assert.deepEqual(RAID_TABLE_ROSTER.slice(22, 29), [MILLA, EIDENE, POLA, YILDIZ, WINTER_STELLA, AISHE, LILICOTTE])
   assert.deepEqual(RAID_TABLE_ROSTER.slice(29, 31), [CORDIE, SUMMER_SABRINA])
-  assert.deepEqual(RAID_TABLE_ROSTER.slice(-22), [REGINA, FLOWER_NATASHA, CANDY_CERBERUS, WITCH_PALADIA, WITCH_ILLYA, LUNALYNN, ARMSTRONG, VALERIEDE, AA, SIVI, EIRENE, SHILOH, MATILDA, WARM_MEMORY_SOLTINA, ARTIE, TWILIGHT_FLORENCE, APOSTLE_ROSALIE, GOLDEN_ARTORIA, TWILIGHT_FORTINA, HOLY_LANCE_ALEXANDRA, RAID_TABLE_CHARACTER_IDS.SUPERBIA_ELFRIEDE, RAID_TABLE_CHARACTER_IDS.LAMIS])
+  assert.deepEqual(RAID_TABLE_ROSTER.slice(-23), [REGINA, FLOWER_NATASHA, CANDY_CERBERUS, WITCH_PALADIA, WITCH_ILLYA, LUNALYNN, ARMSTRONG, VALERIEDE, AA, SIVI, EIRENE, SHILOH, MATILDA, WARM_MEMORY_SOLTINA, ARTIE, TWILIGHT_FLORENCE, APOSTLE_ROSALIE, GOLDEN_ARTORIA, TWILIGHT_FORTINA, HOLY_LANCE_ALEXANDRA, RAID_TABLE_CHARACTER_IDS.SUPERBIA_ELFRIEDE, RAID_TABLE_CHARACTER_IDS.LAMIS, RAID_TABLE_CHARACTER_IDS.WINTER_TILLIE])
 })
 
 test('default defense config uses Sonya and per-character Lv500 dual penetration values', () => {

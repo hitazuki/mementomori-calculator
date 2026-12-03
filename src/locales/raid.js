@@ -1787,3 +1787,62 @@ const superbiaElfriedeTranslations = {
   }
 }
 for (const [locale, entries] of Object.entries(superbiaElfriedeTranslations)) Object.assign(raidTranslations[locale], entries)
+
+const winterTillieTranslations = {
+  "zh-CN": {
+    raidCharWinterTillie: "［冬晴候鸟］姬璃",
+    raidSkillWinterTillieS1: "青色光笼",
+    raidSkillWinterTillieS2: "青蓝色冰闪",
+    raidBuffWinterTilliePrayer: "夜织祈福",
+    raidBuffWinterTillieShield: "冬晴飞鸟",
+    raidBuffWinterTillieDefenseAccuracy: "防御力与命中率增加",
+    raidBuffWinterTillieBarrier: "多重屏障",
+    raidDebuffWinterTillieDefenseDown: "防御力降低",
+    raidIgnoredWinterTillieShieldAmount: "实际自损量、护盾值与破盾（保留自损事件和护盾状态）"
+  },
+  "zh-TW": {
+    raidCharWinterTillie: "［冬晴候鳥］姬璃",
+    raidSkillWinterTillieS1: "青色光籠",
+    raidSkillWinterTillieS2: "青藍色冰閃",
+    raidBuffWinterTilliePrayer: "夜織祈福",
+    raidBuffWinterTillieShield: "冬晴飛鳥",
+    raidBuffWinterTillieDefenseAccuracy: "防禦力與命中率增加",
+    raidBuffWinterTillieBarrier: "多重屏障",
+    raidDebuffWinterTillieDefenseDown: "防禦力降低",
+    raidIgnoredWinterTillieShieldAmount: "實際自損量、護盾值與破盾（保留自損事件與護盾狀態）"
+  },
+  en: {
+    raidCharWinterTillie: "Tillie (Wings of Wintry Grace)",
+    raidSkillWinterTillieS1: "Glowing Azure Cavea",
+    raidSkillWinterTillieS2: "Hail of Caerula",
+    raidBuffWinterTilliePrayer: "A Prayer Knit in the Night",
+    raidBuffWinterTillieShield: "Soaring with Wintry Grace",
+    raidBuffWinterTillieDefenseAccuracy: "DEF and Chance to Hit Up",
+    raidBuffWinterTillieBarrier: "Multi-Barrier",
+    raidDebuffWinterTillieDefenseDown: "DEF Down",
+    raidIgnoredWinterTillieShieldAmount: "Actual self-damage, shield strength, and shield breakage (self-damage events and shield status are retained)"
+  },
+  ja: {
+    raidCharWinterTillie: "［冬麗の渡り鳥］ティリー",
+    raidSkillWinterTillieS1: "蒼光のカヴェア",
+    raidSkillWinterTillieS2: "カエルラの氷閃",
+    raidBuffWinterTilliePrayer: "夜に編む祈り",
+    raidBuffWinterTillieShield: "冬麗を飛ぶ渡り鳥",
+    raidBuffWinterTillieDefenseAccuracy: "防御力・命中率増加",
+    raidBuffWinterTillieBarrier: "多重バリア",
+    raidDebuffWinterTillieDefenseDown: "防御力減少",
+    raidIgnoredWinterTillieShieldAmount: "実際の自傷量・シールド量・シールド破壊（自傷イベントとシールド状態は保持）"
+  },
+  ko: {
+    raidCharWinterTillie: "［햇볕을 머금은 겨울새］틸리",
+    raidSkillWinterTillieS1: "창광의 카베아",
+    raidSkillWinterTillieS2: "카이룰라의 빙설",
+    raidBuffWinterTilliePrayer: "한밤의 뜨개질",
+    raidBuffWinterTillieShield: "겨울볕 건너는 철새",
+    raidBuffWinterTillieDefenseAccuracy: "방어력 및 명중률 증가",
+    raidBuffWinterTillieBarrier: "다중 배리어",
+    raidDebuffWinterTillieDefenseDown: "방어력 감소",
+    raidIgnoredWinterTillieShieldAmount: "실제 자해 피해량, 실드 수치, 실드 파괴 (자해 이벤트와 실드 상태는 유지)"
+  }
+}
+for (const [locale, entries] of Object.entries(winterTillieTranslations)) Object.assign(raidTranslations[locale], entries)

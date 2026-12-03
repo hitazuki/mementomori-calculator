@@ -6879,5 +6879,135 @@ export const RAID_CHARACTER_MB_TEXTS = Object.freeze({
         }
       ]
     }
+  ],
+  "158": [
+    {
+      "slot": "S1",
+      "source": "ActiveSkillMB",
+      "id": 158001,
+      "name": "Glowing Azure Cavea",
+      "levels": [
+        {
+          "type": "level",
+          "level": 1,
+          "unlockLevel": 1,
+          "text": "Azure light dances like snow in the sky before raining down to imprison the enemy, depleting their very strength to fight back. Tillie deals damage equal to 20% of her current HP to herself 2 times, and deals 1 magical attack equal to 280% of her ATK to 3 random enemies."
+        },
+        {
+          "type": "level",
+          "level": 2,
+          "unlockLevel": 81,
+          "text": "Additionally, before dealing the magical attack, decreases all targets’ DEF by 25% for 4 turns. If this skill activates in Auto-Battles or Boss Battles, [Decreased DEF] becomes unable to be dispelled. If this skill activates in the Tower of Infinity, the amount all targets’ DEF decreases by becomes 50%."
+        },
+        {
+          "type": "level",
+          "level": 3,
+          "unlockLevel": 161,
+          "text": "The magical attack’s damage becomes equal to\n590% of her ATK."
+        },
+        {
+          "type": "exclusive",
+          "level": 1,
+          "unlockLevel": 161,
+          "text": "Strengthens Glowing Azure Cavea. The targets of this skill become 5 random enemies."
+        },
+        {
+          "type": "exclusive",
+          "level": 3,
+          "unlockLevel": 240,
+          "text": "Strengthens Glowing Azure Cavea. The magical attack’s damage becomes equal to 650% of her ATK."
+        }
+      ]
+    },
+    {
+      "slot": "S2",
+      "source": "ActiveSkillMB",
+      "id": 158002,
+      "name": "Hail of Caerula",
+      "levels": [
+        {
+          "type": "level",
+          "level": 1,
+          "unlockLevel": 11,
+          "text": "“There’s someone I want to protect...!” That innocent wish strengthens Tillie, filling her with the resolve to shoulder any pain. Cold blue lights are then unleashed from her staff, hitting the enemy again and again. Tillie deals damage equal to 20% of her current HP to herself\n2 times, and deals 3 magical attacks equal to 230% of her ATK to enemies at random."
+        },
+        {
+          "type": "level",
+          "level": 2,
+          "unlockLevel": 21,
+          "text": "The number of magical attacks becomes 5."
+        },
+        {
+          "type": "level",
+          "level": 3,
+          "unlockLevel": 101,
+          "text": "The magical attacks’ damage becomes equal to\n440% of her ATK."
+        },
+        {
+          "type": "level",
+          "level": 4,
+          "unlockLevel": 181,
+          "text": "Additionally, before dealing the magical attacks, if Tillie is enhanced with the [Shield] granted by Soaring with Wintry Grace, the magical attacks’ damage becomes equal to 880% of her ATK."
+        }
+      ]
+    },
+    {
+      "slot": "P1",
+      "source": "PassiveSkillMB",
+      "id": 158003,
+      "name": "A Prayer Knit in the Night",
+      "levels": [
+        {
+          "type": "level",
+          "level": 1,
+          "unlockLevel": 41,
+          "text": "One winter night, Tillie begins knitting, imbuing each stitch with a heartfelt prayer—”Though she chooses to let herself become numb from the cold, I hope this helps relieve her from it. No matter how little or brief that relief may be...” At the start of the battle, this skill increases the ATK of Tillie and 2 adjacent allies by 20% of the granter’s ATK for 4 turns (cannot be dispelled)."
+        },
+        {
+          "type": "level",
+          "level": 2,
+          "unlockLevel": 121,
+          "text": "At the start of the battle, additionally increases both the chance to hit and DEF of Tillie and 2 adjacent allies by 50% for 4 turns (cannot be dispelled)."
+        },
+        {
+          "type": "level",
+          "level": 3,
+          "unlockLevel": 201,
+          "text": "The amount all targets’ ATK increases by becomes equal to 50% of the granter’s ATK."
+        }
+      ]
+    },
+    {
+      "slot": "P2",
+      "source": "PassiveSkillMB",
+      "id": 158004,
+      "name": "Soaring with Wintry Grace",
+      "levels": [
+        {
+          "type": "level",
+          "level": 1,
+          "unlockLevel": 61,
+          "text": "A bird that knows the gentle grace of winter stays nestled close to another—one lingering in the sky before the break of dawn. Until the day they can fly off together... At the end of Tillie’s action phase on the 1st turn, this skill grants Tillie and 1 adjacent ally [Shield] equal to 40% of the total damage taken by Tillie and her allies via dealing damage to self during battle for 4 turns (the size of [Shield] can be equal to 300% of the granter’s ATK max) (cannot be dispelled)."
+        },
+        {
+          "type": "level",
+          "level": 2,
+          "unlockLevel": 141,
+          "text": "Additionally, if this skill activates in Auto-Battles, Boss Battles, or the Tower of Infinity, the effect that grants [Shield] also becomes activated at the end of Tillie’s action phase on the 5th turn."
+        },
+        {
+          "type": "level",
+          "level": 3,
+          "unlockLevel": 221,
+          "text": "Additionally, at the start of the battle, grants 1 layer of [Multi-Barrier] to Tillie (cannot be dispelled). If she takes damage that is equal to 20% or higher of her max HP, 1 barrier layer is depleted to nullify the damage."
+        },
+        {
+          "type": "exclusive",
+          "level": 2,
+          "unlockLevel": 240,
+          "text": "Strengthens Soaring with Wintry Grace. The targets who are granted [Shield] become Tillie and 2 adjacent allies."
+        }
+      ]
+    }
   ]
 })
