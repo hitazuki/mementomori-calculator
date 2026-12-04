@@ -165,6 +165,7 @@ export default {
   equipmentValues_potential: "Total bonus points",
   equipmentValuesLevel: "Gear Lv",
   equipmentValuesReinforcedNote: "The fully upgraded value uses an Upgrade Lv equal to the Gear Lv.",
+  equipmentValuesEhpNote: "Compare one fully upgraded piece with evenly distributed bonus stats. Uses the shared combat panel and shows gear tiers up to the character’s level.",
   reinforcementDescription: "Calculate material costs by reinforcement level, which is separate from equipment level.",
   reinforcementInitial: "Starting reinforcement level",
   reinforcementTarget: "Target reinforcement level",

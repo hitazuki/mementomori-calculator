@@ -165,6 +165,7 @@ export default {
   equipmentValues_potential: "追加効果の合計",
   equipmentValuesLevel: "武具Lv",
   equipmentValuesReinforcedNote: "最大強化値は強化Lvと武具Lvが等しい場合の値です。",
+  equipmentValuesEhpNote: "最大強化・潜在能力均等配分の武具1個で実効HPを比較します。共通の戦闘条件を使い、キャラLv以下の武具を表示します。",
   reinforcementDescription: "強化レベルに応じた必要素材を計算します。強化レベルは装備レベルとは異なります。",
   reinforcementInitial: "現在の強化レベル",
   reinforcementTarget: "目標の強化レベル",

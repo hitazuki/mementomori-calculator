@@ -51,6 +51,22 @@ export function firstEquipmentLevelAtValue(levels, values, target) {
   return levels[index] ?? null
 }
 
+export function buildEquipmentEhpComparison(slot, panel, damageType, data = EQUIPMENT_UPGRADE_DATA) {
+  const results = data.series.map(series => buildEquipmentUpgrade(panel, {
+    slot, seriesId: series.id, start: 0, shares: EQUAL_REFORGE,
+  }, damageType, data))
+  const invalid = results.find(result => !result.valid)
+  if (invalid) return { valid: false, error: invalid.error, levels: [], series: [] }
+
+  const tiers = results.map(result => new Map(result.points.map(point => [point.level, point.effectiveHp])))
+  const levels = [...new Set(tiers.flatMap(rows => [...rows.keys()]))].sort((a, b) => a - b)
+  return {
+    valid: true,
+    levels,
+    series: data.series.map(({ id, names }, index) => ({ id, names, values: levels.map(level => tiers[index].get(level) ?? null) })),
+  }
+}
+
 export function cordiePanel(level, staminaBonus, hpBonus) {
   const preset = EQUIPMENT_UPGRADE_DATA.cordiePreset
   const potential = preset.potentialByLevel[level]

@@ -3,10 +3,22 @@ import assert from 'node:assert/strict'
 import {
   DEFAULT_UPGRADE_PANEL as defaults, EQUIPMENT_UPGRADE_DATA as data, EQUIPMENT_SLOTS, EQUAL_REFORGE,
   upgradeLevels, buildEquipmentUpgrade as build, upgradeMaterials, equivalentUpgradeLevels,
-  cordiePanel, adjustReforge, buildEquipmentValueComparison, firstEquipmentLevelAtValue,
+  cordiePanel, adjustReforge, buildEquipmentValueComparison, buildEquipmentEhpComparison, firstEquipmentLevelAtValue,
 } from '../src/engine/equipmentUpgradeCalc.js'
 const plan = { stat: 'def', seriesId: 12, start: 0, outsideBonus: 0 }
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.00001, `${actual} != ${expected}`)
+
+test('gear effective HP comparison reuses single-piece upgrade values and caps the tiers', () => {
+  const panel = { ...defaults, hp: 30000000, level: 475 }
+  const comparison = buildEquipmentEhpComparison('head', panel, 'phys')
+  assert.equal(comparison.valid, true)
+  assert.equal(comparison.levels.at(-1), 470)
+  const upstream = build(panel, { slot: 'head', seriesId: 10, start: 0 }, 'phys')
+  assert.deepEqual(comparison.series[0].values, upstream.points.map(point => point.effectiveHp))
+  assert.notEqual(buildEquipmentEhpComparison('head', panel, 'mag').series[0].values[0], comparison.series[0].values[0])
+  assert.deepEqual(buildEquipmentEhpComparison('head', { ...panel, level: 200 }, 'phys').levels, [])
+  assert.equal(buildEquipmentEhpComparison('head', { ...panel, hp: 0 }, 'phys').error, 'input')
+})
 
 test('gear value comparison uses actual tiers and all three stat metrics', () => {
   const base = buildEquipmentValueComparison('weapon', 'base')

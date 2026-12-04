@@ -165,6 +165,7 @@ export default {
   equipmentValues_potential: "四維總值",
   equipmentValuesLevel: "裝備等級",
   equipmentValuesReinforcedNote: "滿強化值按強化等級等於裝備等級計算。",
+  equipmentValuesEhpNote: "比較單件裝備在滿強化、四維均分時的等效生命。使用共用角色面板和敵方條件，裝備檔位以角色等級為上限。",
   reinforcementDescription: "依強化等級計算材料需求；強化等級並非裝備等級。",
   reinforcementInitial: "初始強化等級",
   reinforcementTarget: "目標強化等級",

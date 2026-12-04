@@ -59,6 +59,29 @@ test('compares same-tier values and retains zoom and legend selection', async ({
   await expect(tooltip).not.toContainText('巴力套装')
 })
 
+test('compares effective HP with shared conditions and a selectable incoming damage type', async ({ page }) => {
+  await page.getByLabel('数值指标').selectOption('ehp')
+  await page.getByLabel('装备部位').selectOption('head')
+  const plot = page.locator('.equipment-values-chart canvas').first()
+  const tooltip = page.locator('.equipment-values-tooltip')
+  await plot.hover({ position: { x: 69, y: 130 } })
+  await expect(tooltip).toContainText('Lv 240')
+  const values = tooltip.locator('tbody tr td:nth-child(2)')
+  const physical = await values.allTextContents()
+  expect(physical).toHaveLength(5)
+  await page.getByLabel('承受伤害类型').selectOption('mag')
+  await plot.hover({ position: { x: 69, y: 130 } })
+  await expect(page.getByRole('heading', { name: '等效生命 · 魔法伤害' })).toBeVisible()
+  await expect.poll(() => values.allTextContents()).not.toEqual(physical)
+
+  await page.locator('.equipment-values-conditions summary').click()
+  await page.getByLabel('角色等级', { exact: true }).fill('200')
+  await expect(page.locator('.equipment-values-panel > [role="status"]')).toContainText('无可升级档位')
+  await expect(plot).toHaveCount(0)
+  await page.getByLabel('数值指标').selectOption('base')
+  await expect(plot).toBeVisible()
+})
+
 test('uses the same available width as the upgrade chart on a wide screen', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 })
   const comparison = page.locator('.equipment-values-panel')

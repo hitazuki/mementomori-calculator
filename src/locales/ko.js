@@ -165,6 +165,7 @@ export default {
   equipmentValues_potential: "추가 능력치 합계",
   equipmentValuesLevel: "장비 레벨",
   equipmentValuesReinforcedNote: "최대 강화 수치는 강화 레벨과 장비 레벨이 같을 때의 값입니다.",
+  equipmentValuesEhpNote: "최대 강화하고 추가 능력치를 균등 배분한 장비 한 개의 유효 생명력을 비교합니다. 공통 전투 조건을 사용하며 캐릭터 레벨 이하의 장비를 표시합니다.",
   reinforcementDescription: "강화 레벨에 따른 재료 소모량을 계산합니다. 강화 레벨은 장비 레벨과 다릅니다.",
   reinforcementInitial: "시작 강화 레벨",
   reinforcementTarget: "목표 강화 레벨",

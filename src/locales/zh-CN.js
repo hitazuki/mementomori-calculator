@@ -165,6 +165,7 @@ export default {
   equipmentValues_potential: "四维总值",
   equipmentValuesLevel: "装备等级",
   equipmentValuesReinforcedNote: "满强化值按强化等级等于装备等级计算。",
+  equipmentValuesEhpNote: "比较单件装备在满强化、四维均分时的等效生命。使用共用角色面板和敌方条件，装备档位以角色等级为上限。",
   reinforcementDescription: "按强化等级计算材料需求；强化等级并非装备等级。",
   reinforcementInitial: "初始强化等级",
   reinforcementTarget: "目标强化等级",
