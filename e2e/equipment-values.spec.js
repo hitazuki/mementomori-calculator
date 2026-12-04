@@ -60,7 +60,11 @@ test('compares same-tier values and retains zoom and legend selection', async ({
 })
 
 test('compares effective HP with shared conditions and a selectable incoming damage type', async ({ page }) => {
+  const conditions = page.locator('.equipment-values-conditions')
+  await expect(conditions).toHaveCount(0)
   await page.getByLabel('数值指标').selectOption('ehp')
+  await expect(conditions.getByLabel('角色等级', { exact: true })).toBeVisible()
+  await expect(conditions.getByLabel('当前稀有度')).toBeVisible()
   await page.getByLabel('装备部位').selectOption('head')
   const plot = page.locator('.equipment-values-chart canvas').first()
   const tooltip = page.locator('.equipment-values-tooltip')
@@ -74,16 +78,20 @@ test('compares effective HP with shared conditions and a selectable incoming dam
   await expect(page.getByRole('heading', { name: '等效生命 · 魔法伤害' })).toBeVisible()
   await expect.poll(() => values.allTextContents()).not.toEqual(physical)
 
-  await page.locator('.equipment-values-conditions > summary').click()
   await page.getByLabel('角色等级', { exact: true }).fill('200')
   await expect(page.locator('.equipment-values-panel > [role="status"]')).toContainText('无可升级档位')
   await expect(plot).toHaveCount(0)
   await page.getByLabel('数值指标').selectOption('base')
+  await expect(conditions).toHaveCount(0)
   await expect(plot).toBeVisible()
 })
 
 test('uses the same available width as the upgrade chart on a wide screen', async ({ page }) => {
   await page.setViewportSize({ width: 1920, height: 1080 })
+  const equipmentGroup = page.locator('.sidebar .nav-group').filter({ has: page.getByRole('button', { name: '装备分析' }) })
+  await expect(equipmentGroup.locator('.nav-group-items .nav-label')).toHaveText([
+    '装备等级数值对照', '装备升级收益分析', '换装对比', '装备强化材料计算',
+  ])
   const comparison = page.locator('.equipment-values-panel')
   await expect.poll(() => comparison.evaluate(panel => panel.getBoundingClientRect().width)).toBeGreaterThan(1180)
   const comparisonBounds = await comparison.boundingBox()

@@ -71,9 +71,9 @@ export const NAV_GROUPS = [
     icon: '⚒',
     labelKey: 'navGroupEquipmentAnalysis',
     items: [
+      { id: 'equipmentValues', viewId: 'equipmentValues', matchViews: ['equipmentValues'], icon: '📊', labelKey: 'equipmentValuesTitle', descriptionKey: 'equipmentValuesDescription' },
       { id: 'equipmentUpgrade', viewId: 'equipmentUpgrade', matchViews: ['equipmentUpgrade'], icon: '📈', labelKey: 'equipmentUpgradeTitle', descriptionKey: 'equipmentUpgradeDescription' },
       { id: 'equipmentLoadout', viewId: 'equipmentLoadout', matchViews: ['equipmentLoadout'], icon: '⇄', labelKey: 'equipmentLoadoutTitle', descriptionKey: 'equipmentLoadoutDescription' },
-      { id: 'equipmentValues', viewId: 'equipmentValues', matchViews: ['equipmentValues'], icon: '📊', labelKey: 'equipmentValuesTitle', descriptionKey: 'equipmentValuesDescription' },
       { id: 'equipmentReinforcement', viewId: 'equipmentReinforcement', matchViews: ['equipmentReinforcement'], icon: '⚒', labelKey: 'reinforcementTitle', descriptionKey: 'reinforcementDescription' },
     ],
   },

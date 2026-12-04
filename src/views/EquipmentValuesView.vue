@@ -23,7 +23,7 @@
           </select>
         </label>
       </div>
-      <details v-if="metric === 'ehp'" class="equipment-values-conditions">
+      <details v-if="metric === 'ehp'" open class="equipment-values-conditions">
         <summary>{{ t('equipmentCommonConditions') }} · Lv{{ combat.level }} · {{ t('upgradeEnemyLevel') }} {{ combat.enemyLevel }}</summary>
         <EquipmentConditionsFields />
       </details>
@@ -162,7 +162,7 @@ const chartOption = computed(() => {
 .equipment-values-panel { padding: 20px; }
 .equipment-values-controls { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
 .equipment-values-controls label { flex: 0 1 220px; }
-.equipment-values-conditions { margin: 0 0 16px; }
+.equipment-values-conditions { margin: 0 0 16px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: 8px; }
 .equipment-values-conditions summary { cursor: pointer; color: var(--gold); }
 .equipment-values-conditions[open] summary { margin-bottom: 8px; }
 .equipment-values-controls label { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
