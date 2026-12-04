@@ -24,4 +24,11 @@
 
 运行 `node scripts/generate_equipment_upgrade.mjs <master-directory>` 生成 `src/constants/equipmentUpgrade.json`。附加 `--check` 可验证快照。运行、构建和测试使用提交的精简数据。
 
+## 换装对比
+
+- 升级收益与换装对比共用角色预设、角色等级、敌方等级与贯通、场外耐力及生命加成。自定义面板分别保存。升级收益需要扣除被测单件，换装对比需要加回左右两套装备前的基础面板，并填写主属性、基础攻击力、基础耐力。最大生命输入包含基础耐力已经产生的生命。
+- 左右各自计算六个部位。强化等级只乘装备基础属性，打磨按装备等级的四维总点数整数分配。套装按 `EquipmentSetId` 计数，自动应用达到门槛的 2、4、6 件效果。防御贯通为固定值，其他套装条目按对应属性的百分比加成计算。
+- 攻击力按基础攻击、武器攻击和打磨主属性求和后应用套装攻击加成。耐力的场外百分比和套装百分比相加，再派生生命与暴击抗性。物理和魔法等效生命分别套用双路伤害通过率。专武被动、神装、符石和战斗技能未纳入自动计算。
+- 远程核对（2026-12-04）覆盖套装 Master Id 10–14 及科迪专武 Lv470 的 EquipmentMB Id 2547。该条记录为 `[EquipmentName285]`、IconId 290、装备套装 14、基础攻击 543,734、四维总值 681,178。页面使用通用专武开关和已核对的角色名。本次未增加装备名称翻译或图标。 [套装效果](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/EquipmentSetMB.json) [装备 Master 镜像](https://cdn.jsdelivr.net/gh/moonheart/mementomori-masterbook@master/Master/EquipmentMB.json)
+
 科迪名称于 2026-11-22 核对远程 CharacterMB Id 27 和五语言名称键 `[CharacterName27]`。科迪（简繁）、Cordie、コルディ、콜디。本次预设使用纯文字。 [CharacterMB](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/CharacterMB.json) [简中](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/TextResourceZhCnMB.json) [繁中](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/TextResourceZhTwMB.json) [英语](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/TextResourceEnUsMB.json) [日语](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/TextResourceJaJpMB.json) [韩语](https://cdn.jsdelivr.net/gh/moonheart/mementomori-masterbook@master/Master/TextResourceKoKrMB.json)

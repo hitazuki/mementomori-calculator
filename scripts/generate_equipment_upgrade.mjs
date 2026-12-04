@@ -4,7 +4,8 @@ import { requireMasterDirectory } from './lib/masterDirectory.mjs'
 
 const directory = requireMasterDirectory(process.argv[2], 'node scripts/generate_equipment_upgrade.mjs <master-directory> [--check]')
 const read = name => JSON.parse(fs.readFileSync(path.join(directory, `${name}MB.json`), 'utf8'))
-const equipment = read('Equipment').filter(row => !row.IsIgnore && row.Category === 2)
+const allEquipment = read('Equipment').filter(row => !row.IsIgnore)
+const equipment = allEquipment.filter(row => row.Category === 2)
 const equipmentById = new Map(equipment.map(row => [row.Id, row]))
 const evolutions = new Map(read('EquipmentEvolution').map(row => [row.Id, row]))
 const coefficients = [1]
@@ -70,9 +71,25 @@ const series = [10, 11, 12, 13, 14].map(id => {
   for (const [slot, name, type] of [[2, 'accessory', 16], [3, 'hands', 13], [4, 'head', 3], [5, 'body', 4], [6, 'feet', 13]]) {
     slots[name] = slotData(id, slot, type, 7)
   }
-  return { id, names, slots }
+  const battleEffects = { 1: 'hp', 2: 'atk', 7: 'crit', 12: 'pen', 13: 'def' }
+  const effects = set.EffectList.map(({ RequiredEquipmentCount: count, BaseParameterChangeInfo: base, BattleParameterChangeInfo: battle }) => {
+    const stat = base?.BaseParameterType === 4 ? 'sta' : battleEffects[battle?.BattleParameterType]
+    const { ChangeParameterType: type, Value: value } = base ?? battle
+    if (!stat || ![2, 4, 6].includes(count) || type !== (stat === 'pen' ? 1 : 2) || !Number.isFinite(value)) throw new Error('Unknown set effect')
+    return { count, stat, value: type === 2 ? value / 100 : value, percent: type === 2 }
+  })
+  return { id, names, slots, effects }
 })
-const output = JSON.stringify({ version: 2, coefficients, series, cordiePreset }) + '\n'
+const cordieWeapons = {}
+for (const row of allEquipment.filter(row => row.Category === 3 && row.SlotType === 1 && row.NameKey === '[EquipmentName285]' && row.EquipmentSetId >= 12 && row.EquipmentSetId <= 14 && row.EquipmentLv <= 1000).sort((a, b) => a.EquipmentLv - b.EquipmentLv)) {
+  const { BattleParameterType, ChangeParameterType, Value } = row.BattleParameterChangeInfo
+  if (BattleParameterType !== 2 || ChangeParameterType !== 1 || !Number.isSafeInteger(Value) || !Number.isSafeInteger(row.AdditionalParameterTotal) || !coefficients[row.EquipmentLv]) throw new Error('Invalid exclusive weapon data')
+  const rows = cordieWeapons[row.EquipmentSetId] ??= []
+  if (rows.at(-1)?.[0] === row.EquipmentLv) throw new Error('Duplicate exclusive weapon tier')
+  rows.push([row.EquipmentLv, Value, null, row.AdditionalParameterTotal])
+}
+if (![12, 13, 14].every(id => cordieWeapons[id]?.length)) throw new Error('Missing exclusive weapon data')
+const output = JSON.stringify({ version: 3, coefficients, series, cordiePreset, cordieWeapons }) + '\n'
 const destination = new URL('../src/constants/equipmentUpgrade.json', import.meta.url)
 if (process.argv.includes('--check')) {
   if (fs.readFileSync(destination, 'utf8').replace(/\r\n/g, '\n') !== output) throw new Error('Equipment upgrade data needs regeneration')

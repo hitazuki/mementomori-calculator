@@ -72,6 +72,7 @@ export const NAV_GROUPS = [
     labelKey: 'navGroupEquipmentAnalysis',
     items: [
       { id: 'equipmentUpgrade', viewId: 'equipmentUpgrade', matchViews: ['equipmentUpgrade'], icon: '📈', labelKey: 'equipmentUpgradeTitle', descriptionKey: 'equipmentUpgradeDescription' },
+      { id: 'equipmentLoadout', viewId: 'equipmentLoadout', matchViews: ['equipmentLoadout'], icon: '⇄', labelKey: 'equipmentLoadoutTitle', descriptionKey: 'equipmentLoadoutDescription' },
       { id: 'equipmentValues', viewId: 'equipmentValues', matchViews: ['equipmentValues'], icon: '📊', labelKey: 'equipmentValuesTitle', descriptionKey: 'equipmentValuesDescription' },
       { id: 'equipmentReinforcement', viewId: 'equipmentReinforcement', matchViews: ['equipmentReinforcement'], icon: '⚒', labelKey: 'reinforcementTitle', descriptionKey: 'reinforcementDescription' },
     ],
@@ -165,6 +166,7 @@ export const VIEW_DEFINITIONS = {
   forbiddenWeaponGacha: { name: 'ForbiddenWeaponGachaView', cache: true, load: () => import('../views/ForbiddenWeaponGachaView.vue') },
   equipmentReinforcement: { name: 'EquipmentReinforcementView', cache: true, load: () => import('../views/EquipmentReinforcementView.vue') },
   equipmentUpgrade: { name: 'EquipmentUpgradeView', cache: true, load: () => import('../views/EquipmentUpgradeView.vue') },
+  equipmentLoadout: { name: 'EquipmentLoadoutView', cache: true, load: () => import('../views/EquipmentLoadoutView.vue') },
   equipmentValues: { name: 'EquipmentValuesView', cache: true, load: () => import('../views/EquipmentValuesView.vue') },
   serialCode: { name: 'SerialCodeToolView', cache: false, load: () => import('../views/SerialCodeToolView.vue') },
 }

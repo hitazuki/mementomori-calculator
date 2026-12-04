@@ -3,31 +3,8 @@
     <details class="card upgrade-config">
       <summary><strong>{{ t('upgradeConfig') }}</strong><span class="upgrade-config-summary">{{ t(panelMode === 'cordie' ? 'upgradeCordie' : 'upgradeCustom') }} · {{ t('upgradeLevel') }} {{ panel.level }} · {{ t('upgrade_hp') }} {{ number(baseline.hp) }}</span></summary>
       <div class="upgrade-config-body">
-    <div class="card upgrade-fields">
-      <label>{{ t('upgradePanelSource') }}
-        <select v-model="panelMode" class="form-select">
-          <option value="cordie">{{ t('upgradeCordie') }}</option>
-          <option value="custom">{{ t('upgradeCustom') }}</option>
-        </select>
-      </label>
-      <label>{{ t('upgradeLevel') }}
-        <input v-model.number="panel.level" class="form-input" type="number" :min="CHARACTER_LEVEL_RANGE[0]" :max="CHARACTER_LEVEL_RANGE[1]" step="1">
-      </label>
-      <label v-for="stat in comparisonStats" :key="stat">
-        {{ t(`upgrade_${stat}`) }}
-        <input v-if="panelMode === 'custom'" v-model.number="custom[stat]" class="form-input" type="number" :min="stat === 'hp' ? 1 : 0" step="1">
-        <output v-else>{{ number(baseline[stat]) }}</output>
-      </label>
-      <label v-for="field in sharedFields" :key="field.key">{{ t(field.label) }}
-        <input v-model.number="panel[field.key]" class="form-input" type="number" min="0" :step="field.step">
-      </label>
-      <label class="upgrade-check"><input v-model="sameLevel" type="checkbox">{{ t('upgradeSameLevel') }}</label>
-      <label v-if="!sameLevel">{{ t('upgradeEnemyLevel') }}<input v-model.number="enemyLevel" class="form-input" type="number" :min="CHARACTER_LEVEL_RANGE[0]" :max="CHARACTER_LEVEL_RANGE[1]" step="1"></label>
-    </div>
-    <p v-if="panelMode === 'cordie'" class="upgrade-preset-stats">
-      <span v-for="stat in FOUR_STATS" :key="stat">{{ t(`upgrade_${stat}`) }} {{ number(baseline[stat]) }}</span>
-    </p>
-    <p class="view-desc upgrade-panel-hint">{{ t(panelMode === 'cordie' ? 'upgradePresetHint' : 'upgradeCustomHint') }}</p>
+    <h3>{{ t('equipmentCommonConditions') }}</h3>
+    <EquipmentConditionsFields />
     <div class="upgrade-actions">
       <button type="button" class="btn btn-secondary" @click="addPlan">{{ t('upgradeAdd') }}</button>
     </div>
@@ -92,30 +69,27 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { use } from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
 import { LineChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkLineComponent, MarkPointComponent } from 'echarts/components'
 import VChart from './ActiveChart.vue'
+import EquipmentConditionsFields from './EquipmentConditionsFields.vue'
+import { useEquipmentConditions } from '../composables/useEquipmentConditions.js'
 import { getMoriTheme, LINE_COLORS } from '../utils/chartTheme.js'
 import { currentTheme } from '../utils/themeStore.js'
 import {
-  DEFAULT_UPGRADE_PANEL, DEFAULT_UPGRADE_BONUSES, EQUIPMENT_UPGRADE_DATA, UPGRADE_STATS, CHARACTER_LEVEL_RANGE,
-  EQUIPMENT_SLOTS, FOUR_STATS, EQUAL_REFORGE, adjustReforge, cordiePanel,
+  DEFAULT_UPGRADE_BONUSES, EQUIPMENT_UPGRADE_DATA, UPGRADE_STATS,
+  EQUIPMENT_SLOTS, FOUR_STATS, EQUAL_REFORGE, adjustReforge,
   buildEquipmentUpgrade, upgradeMaterials, equivalentUpgradeLevels,
 } from '../engine/equipmentUpgradeCalc.js'
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkLineComponent, MarkPointComponent])
 const { t, locale } = useI18n()
-const panel = reactive({ level: DEFAULT_UPGRADE_PANEL.level, pen: DEFAULT_UPGRADE_PANEL.pen, pmPen: DEFAULT_UPGRADE_PANEL.pmPen, staminaBonus: 0, hpBonus: 0 })
-const custom = reactive({ hp: 75000000, def: DEFAULT_UPGRADE_PANEL.def, pdef: DEFAULT_UPGRADE_PANEL.pdef, mdef: DEFAULT_UPGRADE_PANEL.mdef })
-const panelMode = ref('cordie')
-const baseline = computed(() => panelMode.value === 'cordie' ? cordiePanel(panel.level, panel.staminaBonus, panel.hpBonus) ?? {} : custom)
+const { panel, panelMode, upgradeBaseline: baseline, combat } = useEquipmentConditions()
 const damageType = ref('phys')
-const sameLevel = ref(true)
-const enemyLevel = ref(500)
 let nextId = 0
 const slotBonus = slot => DEFAULT_UPGRADE_BONUSES[EQUIPMENT_SLOTS[slot]] ?? { outsideBonus: 0, insideBonus: 0 }
 function newPlan(slot) {
@@ -132,12 +106,9 @@ const efficiencyText = value => new Intl.NumberFormat(locale.value, { maximumFra
 const chartValue = value => mode.value === 'efficiency' ? efficiencyText(value) : pct(value)
 const zoom = ref({ start: 0, end: 100 })
 const comparisonStats = ['hp', ...UPGRADE_STATS]
-const sharedFields = [
-  { key: 'staminaBonus', label: 'upgradeStaminaBonus', step: 0.1 }, { key: 'hpBonus', label: 'upgradeHpBonus', step: 0.1 },
-  { key: 'pen', label: 'upgradePen', step: 1 }, { key: 'pmPen', label: 'upgradePmPen', step: 1 },
-]
+
 const analyses = computed(() => {
-  const input = { ...panel, ...baseline.value, enemyLevel: sameLevel.value ? panel.level : enemyLevel.value }
+  const input = { ...combat.value, ...baseline.value }
   return plans.value.map((plan, index) => ({ plan, index, result: buildEquipmentUpgrade(input, { ...plan, start: 0 }, damageType.value) }))
 })
 const invalid = computed(() => analyses.value.find(entry => !entry.result.valid)?.result.error)
@@ -234,8 +205,7 @@ th, td { padding: 10px; text-align: left; border-bottom: 1px solid rgba(150,150,
 .upgrade-plan-summary { display: flex; flex-wrap: wrap; gap: 8px; }
 .upgrade-plan-summary > span { border-left: 3px solid; padding: 3px 10px; font-size: .8rem; }
 .upgrade-help { margin-top: 8px; }
-.upgrade-preset-stats, .upgrade-toggles { display: flex; flex-wrap: wrap; gap: 8px 16px; }
-.upgrade-preset-stats, .upgrade-panel-hint { margin: 0; }
+.upgrade-toggles { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .upgrade-toggles { margin-top: 12px; }
 .upgrade-range { margin-top: 8px; }
 .upgrade-range span { display: flex; justify-content: space-between; }

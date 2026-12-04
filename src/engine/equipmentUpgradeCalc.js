@@ -83,7 +83,7 @@ export function adjustReforge(shares, index, value) {
   return next
 }
 
-function allocateReforge(total, shares) {
+export function allocateReforge(total, shares) {
   const raw = shares.map(share => total * share / 100)
   const whole = raw.map(Math.floor)
   const remainder = total - whole.reduce((sum, value) => sum + value, 0)
