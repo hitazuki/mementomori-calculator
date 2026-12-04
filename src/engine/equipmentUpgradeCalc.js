@@ -24,6 +24,28 @@ export const DEFAULT_UPGRADE_PANEL = { def: 0, pdef: 4000000, mdef: 4000000, lev
 const nonnegative = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER
 const factor = bonus => 1 + bonus / 100
 
+export const EQUIPMENT_VALUE_METRICS = ['base', 'reinforced', 'potential']
+
+export function buildEquipmentValueComparison(slot, metric, data = EQUIPMENT_UPGRADE_DATA) {
+  const rowsBySeries = data.series.map(series => new Map((series.slots?.[slot]?.rows ?? []).map(row => [row[0], row])))
+  const levels = [...new Set(rowsBySeries.flatMap(rows => [...rows.keys()]))].sort((a, b) => a - b)
+  return {
+    levels,
+    series: data.series.map(({ id, names }, index) => ({
+      id,
+      names,
+      values: levels.map(level => {
+        const row = rowsBySeries[index].get(level)
+        if (!row) return null
+        if (metric === 'potential') return row[3] ?? null
+        if (metric !== 'reinforced') return row[1]
+        const coefficient = data.coefficients[level]
+        return Number.isFinite(coefficient) && coefficient > 0 ? row[1] * coefficient : null
+      }),
+    })),
+  }
+}
+
 export function cordiePanel(level, staminaBonus, hpBonus) {
   const preset = EQUIPMENT_UPGRADE_DATA.cordiePreset
   const potential = preset.potentialByLevel[level]

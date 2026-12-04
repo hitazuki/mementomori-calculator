@@ -3,10 +3,36 @@ import assert from 'node:assert/strict'
 import {
   DEFAULT_UPGRADE_PANEL as defaults, EQUIPMENT_UPGRADE_DATA as data, EQUIPMENT_SLOTS, EQUAL_REFORGE,
   upgradeLevels, buildEquipmentUpgrade as build, upgradeMaterials, equivalentUpgradeLevels,
-  cordiePanel, adjustReforge,
+  cordiePanel, adjustReforge, buildEquipmentValueComparison,
 } from '../src/engine/equipmentUpgradeCalc.js'
 const plan = { stat: 'def', seriesId: 12, start: 0, outsideBonus: 0 }
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.00001, `${actual} != ${expected}`)
+
+test('gear value comparison uses actual tiers and all three stat metrics', () => {
+  const base = buildEquipmentValueComparison('weapon', 'base')
+  assert.equal(base.levels[0], 240)
+  assert.equal(base.levels.at(-1), 1000)
+  assert.equal(base.series.length, 5)
+  assert.equal(base.series[0].values[0], 52342)
+  near(buildEquipmentValueComparison('weapon', 'reinforced').series[0].values[0], 310607.8964)
+  assert.equal(buildEquipmentValueComparison('weapon', 'potential').series[0].values[0], 65573)
+  assert.equal(buildEquipmentValueComparison('accessory', 'base').series[0].values[0], 26171)
+})
+
+test('missing gear tiers and coefficients appear as gaps instead of zero', () => {
+  const fixture = {
+    coefficients: { 240: 2, 250: 3 },
+    series: [
+      { id: 1, slots: { weapon: { rows: [[240, 10, 260, 50], [260, 20, null, 60]] } } },
+      { id: 2, slots: { weapon: { rows: [[250, 0, null, 55]] } } },
+    ],
+  }
+  const base = buildEquipmentValueComparison('weapon', 'base', fixture)
+  assert.deepEqual(base.levels, [240, 250, 260])
+  assert.deepEqual(base.series.map(line => line.values), [[10, null, 20], [null, 0, null]])
+  const enhanced = buildEquipmentValueComparison('weapon', 'reinforced', fixture)
+  assert.deepEqual(enhanced.series.map(line => line.values), [[20, null, null], [null, 0, null]])
+})
 
 test('Cordie LR+5 preset updates by level and applies stamina before HP bonuses', () => {
   const base = cordiePanel(500, 0, 0)

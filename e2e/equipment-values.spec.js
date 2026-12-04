@@ -1,0 +1,65 @@
+import { test, expect } from '@playwright/test'
+
+test.beforeEach(async ({ page }) => {
+  await page.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//, route => route.abort())
+  await page.addInitScript(() => localStorage.setItem('mmt-calc-current-view', 'equipmentValues'))
+  await page.goto('./', { waitUntil: 'domcontentloaded' })
+  await expect(page.getByRole('heading', { name: '装备等级数值对照' })).toBeVisible()
+})
+
+test('compares same-tier values and retains zoom and legend selection', async ({ page }) => {
+  const plot = page.locator('.equipment-values-chart canvas').first()
+  const tooltip = page.locator('.equipment-values-tooltip')
+  const inspectLeftTier = async () => {
+    await plot.hover({ position: { x: 69, y: 130 } })
+    await expect(tooltip).toBeVisible()
+  }
+  const metric = page.getByLabel('数值指标')
+  await inspectLeftTier()
+  await expect(tooltip).toContainText('装备等级 240')
+  await expect(tooltip.locator(':scope > div')).toHaveCount(6)
+  await expect(tooltip).toContainText('52,342')
+
+  await metric.selectOption('reinforced')
+  await inspectLeftTier()
+  await expect(tooltip).toContainText('310,607.90')
+  await metric.selectOption('potential')
+  await inspectLeftTier()
+  await expect(tooltip).toContainText('65,573')
+  await metric.selectOption('base')
+  await page.getByLabel('装备部位').selectOption('accessory')
+  await inspectLeftTier()
+  await expect(tooltip).toContainText('弱化效果抗性')
+  await expect(tooltip).toContainText('26,171')
+
+  await plot.click({ position: { x: 28, y: 12 } })
+  await inspectLeftTier()
+  await expect(tooltip).not.toContainText('巴力套装')
+  await expect(tooltip).toContainText('汉尼尔套装')
+
+  const bounds = await plot.boundingBox()
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + 130)
+  await page.mouse.wheel(0, -500)
+  await inspectLeftTier()
+  await expect(tooltip.locator('strong')).not.toHaveText('装备等级 240')
+  const zoomedLevel = await tooltip.locator('strong').textContent()
+  await metric.selectOption('potential')
+  await page.getByLabel('装备部位').selectOption('head')
+  await inspectLeftTier()
+  await expect(tooltip.locator('strong')).toHaveText(zoomedLevel)
+  await expect(tooltip).not.toContainText('巴力套装')
+})
+
+test.describe('mobile gear comparison', () => {
+  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+
+  test('tapping a gear tier opens its comparison', async ({ page }) => {
+    const plot = page.locator('.equipment-values-chart canvas').first()
+    await plot.tap({ position: { x: 69, y: 130 } })
+    const tooltip = page.locator('.equipment-values-tooltip')
+    await expect(tooltip).toBeVisible()
+    await expect(tooltip).toContainText('装备等级 240')
+    await expect(tooltip).toContainText('52,342')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  })
+})
