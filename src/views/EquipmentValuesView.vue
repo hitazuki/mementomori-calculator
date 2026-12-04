@@ -1,5 +1,5 @@
 <template>
-  <section class="equipment-values-view">
+  <section>
     <header class="view-header">
       <h1 class="view-title">{{ t('equipmentValuesTitle') }}</h1>
       <p class="view-desc">{{ t('equipmentValuesDescription') }}</p>
@@ -137,12 +137,11 @@ const chartOption = computed(() => {
 </script>
 
 <style scoped>
-.equipment-values-view { max-width: 1180px; margin: 0 auto; }
 .equipment-values-panel { padding: 20px; }
 .equipment-values-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 220px)); gap: 12px; margin-bottom: 20px; }
 .equipment-values-controls label { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .equipment-values-panel h2 { margin: 0 0 8px; font-size: 1.1rem; }
-.equipment-values-chart { width: 100%; height: clamp(360px, 54vh, 520px); }
+.equipment-values-chart { width: 100%; height: clamp(440px, 65vh, 640px); }
 .equipment-values-chart :deep(.equipment-values-tooltip) { max-width: min(420px, 75vw); white-space: normal; }
 .equipment-values-chart :deep(.equipment-values-tooltip table) { border-spacing: 0; width: auto; }
 .equipment-values-chart :deep(.equipment-values-tooltip th),
@@ -152,5 +151,6 @@ const chartOption = computed(() => {
 @media (max-width: 700px) {
   .equipment-values-panel { padding: 12px; }
   .equipment-values-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .equipment-values-chart { height: clamp(380px, 56svh, 500px); }
 }
 </style>

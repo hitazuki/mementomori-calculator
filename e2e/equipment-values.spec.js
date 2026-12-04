@@ -23,7 +23,8 @@ test('compares same-tier values and retains zoom and legend selection', async ({
   await expect(tooltip).toContainText('52,342')
   await expect(target).toContainText('≥')
   const higherTarget = await target.textContent()
-  await plot.hover({ position: { x: 69, y: 400 } })
+  const plotHeight = (await plot.boundingBox()).height
+  await plot.hover({ position: { x: 69, y: plotHeight - 110 } })
   await expect(hoverLevel).toHaveText('Lv 240')
   await expect(target).not.toHaveText(higherTarget)
   await expect(tooltip.locator('[data-match-level]').first()).toHaveText(/^[0-9]+$/)
@@ -56,6 +57,19 @@ test('compares same-tier values and retains zoom and legend selection', async ({
   await inspectLeftTier()
   await expect(hoverLevel).toHaveText(zoomedLevel)
   await expect(tooltip).not.toContainText('巴力套装')
+})
+
+test('uses the same available width as the upgrade chart on a wide screen', async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 })
+  const comparison = page.locator('.equipment-values-panel')
+  await expect.poll(() => comparison.evaluate(panel => panel.getBoundingClientRect().width)).toBeGreaterThan(1180)
+  const comparisonBounds = await comparison.boundingBox()
+  await page.locator('.sidebar').getByText('装备升级收益分析', { exact: true }).click()
+  const upgrade = page.locator('.upgrade-chart-card')
+  await expect(upgrade).toBeVisible()
+  const upgradeBounds = await upgrade.boundingBox()
+  expect(comparisonBounds.x).toBeCloseTo(upgradeBounds.x)
+  expect(comparisonBounds.width).toBeCloseTo(upgradeBounds.width)
 })
 
 test.describe('mobile gear comparison', () => {
