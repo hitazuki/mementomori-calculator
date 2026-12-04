@@ -137,6 +137,7 @@ export default {
   equipmentValuesTitle: "장비 레벨별 능력치",
   equipmentValuesDescription: "부위별로 5개 세트의 기본 효과, 최대 강화 효과, 추가 능력치 합계를 비교합니다.",
   equipmentValuesMetric: "비교 항목",
+  equipmentValuesMatchLevel: "달성 레벨",
   equipmentValues_base: "기본 수치",
   equipmentValues_reinforced: "최대 강화 수치",
   equipmentValues_potential: "추가 능력치 합계",

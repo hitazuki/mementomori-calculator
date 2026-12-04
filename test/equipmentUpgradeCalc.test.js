@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   DEFAULT_UPGRADE_PANEL as defaults, EQUIPMENT_UPGRADE_DATA as data, EQUIPMENT_SLOTS, EQUAL_REFORGE,
   upgradeLevels, buildEquipmentUpgrade as build, upgradeMaterials, equivalentUpgradeLevels,
-  cordiePanel, adjustReforge, buildEquipmentValueComparison,
+  cordiePanel, adjustReforge, buildEquipmentValueComparison, firstEquipmentLevelAtValue,
 } from '../src/engine/equipmentUpgradeCalc.js'
 const plan = { stat: 'def', seriesId: 12, start: 0, outsideBonus: 0 }
 const near = (actual, expected) => assert.ok(Math.abs(actual - expected) < 0.00001, `${actual} != ${expected}`)
@@ -32,6 +32,15 @@ test('missing gear tiers and coefficients appear as gaps instead of zero', () =>
   assert.deepEqual(base.series.map(line => line.values), [[10, null, 20], [null, 0, null]])
   const enhanced = buildEquipmentValueComparison('weapon', 'reinforced', fixture)
   assert.deepEqual(enhanced.series.map(line => line.values), [[20, null, null], [null, 0, null]])
+})
+
+test('equivalent gear lookup returns the first real tier that meets the target', () => {
+  const levels = [240, 250, 260, 270]
+  const values = [10, null, 20, 40]
+  assert.equal(firstEquipmentLevelAtValue(levels, values, 1), 240)
+  assert.equal(firstEquipmentLevelAtValue(levels, values, 10), 240)
+  assert.equal(firstEquipmentLevelAtValue(levels, values, 15), 260)
+  assert.equal(firstEquipmentLevelAtValue(levels, values, 41), null)
 })
 
 test('Cordie LR+5 preset updates by level and applies stamina before HP bonuses', () => {

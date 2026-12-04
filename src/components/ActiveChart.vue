@@ -38,5 +38,8 @@ onDeactivated(() => {
 onActivated(() => { active.value = true })
 onBeforeUnmount(() => chart.value?.dispose())
 
-defineExpose({ getDataURL: options => chart.value?.getDataURL(options) })
+defineExpose({
+  getDataURL: options => chart.value?.getDataURL(options),
+  convertFromPixel: (finder, value) => chart.value?.convertFromPixel(finder, value),
+})
 </script>

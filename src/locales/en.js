@@ -137,6 +137,7 @@ export default {
   equipmentValuesTitle: "Gear Stats by Level",
   equipmentValuesDescription: "Compare base stats, fully upgraded stats, and total bonus points across five gear sets by slot.",
   equipmentValuesMetric: "Metric",
+  equipmentValuesMatchLevel: "First Lv ≥ target",
   equipmentValues_base: "Base value",
   equipmentValues_reinforced: "Fully upgraded value",
   equipmentValues_potential: "Total bonus points",

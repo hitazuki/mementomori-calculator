@@ -137,6 +137,7 @@ export default {
   equipmentValuesTitle: "武具レベル別能力値",
   equipmentValuesDescription: "部位別に5セットの基礎効果、最大強化時の効果、追加効果の合計値を比較します。",
   equipmentValuesMetric: "表示項目",
+  equipmentValuesMatchLevel: "到達Lv",
   equipmentValues_base: "基礎値",
   equipmentValues_reinforced: "最大強化値",
   equipmentValues_potential: "追加効果の合計",

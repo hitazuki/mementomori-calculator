@@ -46,6 +46,11 @@ export function buildEquipmentValueComparison(slot, metric, data = EQUIPMENT_UPG
   }
 }
 
+export function firstEquipmentLevelAtValue(levels, values, target) {
+  const index = values.findIndex(value => Number.isFinite(value) && value >= target)
+  return levels[index] ?? null
+}
+
 export function cordiePanel(level, staminaBonus, hpBonus) {
   const preset = EQUIPMENT_UPGRADE_DATA.cordiePreset
   const potential = preset.potentialByLevel[level]

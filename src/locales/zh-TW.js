@@ -137,6 +137,7 @@ export default {
   equipmentValuesTitle: "裝備等級數值對照",
   equipmentValuesDescription: "按部位比較五套裝的基礎屬性、滿強化屬性和四維總點數。",
   equipmentValuesMetric: "數值指標",
+  equipmentValuesMatchLevel: "達標等級",
   equipmentValues_base: "基礎值",
   equipmentValues_reinforced: "滿強化值",
   equipmentValues_potential: "四維總值",
