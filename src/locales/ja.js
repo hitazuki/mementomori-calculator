@@ -155,7 +155,6 @@ export default {
   loadout_pen: "シリーズ効果の防御貫通",
   loadout_physEhp: "物理実効HP",
   loadout_magEhp: "魔法実効HP",
-  loadout_critBonus: "シリーズ効果のクリティカル補正",
   equipmentUpgradeDescription: "武具の基礎効果と研磨による潜在能力が実効HPに与える影響を比較します。",
   equipmentValuesTitle: "武具レベル別能力値",
   equipmentValuesDescription: "部位別に5セットの基礎効果、最大強化時の効果、追加効果の合計値を比較します。",

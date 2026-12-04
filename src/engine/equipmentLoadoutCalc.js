@@ -13,7 +13,7 @@ export function loadoutTiers(slot, seriesId, exclusive = false, data = EQUIPMENT
 export function buildEquipmentLoadout(baseline, conditions, pieces, shares, data = EQUIPMENT_UPGRADE_DATA) {
   const { level, enemyLevel, pen, pmPen, staminaBonus, hpBonus } = conditions
   if (![level, enemyLevel].every(value => Number.isInteger(value) && value >= CHARACTER_LEVEL_RANGE[0] && value <= CHARACTER_LEVEL_RANGE[1])
-    || ![pen, pmPen, hpBonus, staminaBonus, baseline.hp, baseline.atk, baseline.sta, baseline.def, baseline.pdef, baseline.mdef].every(nonnegative)
+    || ![pen, pmPen, hpBonus, staminaBonus, baseline.hp, baseline.atk, baseline.crit, baseline.sta, baseline.def, baseline.pdef, baseline.mdef].every(nonnegative)
     || baseline.hp <= 0 || !['str', 'mag', 'dex'].includes(baseline.mainStat)) return null
 
   const gear = { atk: 0, def: 0, pdef: 0, mdef: 0, debuffRes: 0, str: 0, mag: 0, dex: 0, sta: 0 }
@@ -50,7 +50,8 @@ export function buildEquipmentLoadout(baseline, conditions, pieces, shares, data
     pdef: baseline.pdef + gear.pdef + gear.str,
     mdef: baseline.mdef + gear.mdef + gear.mag,
     str: (baseline.str ?? 0) + gear.str, mag: (baseline.mag ?? 0) + gear.mag, dex: (baseline.dex ?? 0) + gear.dex, sta,
-    critRes: sta / 2, debuffRes: gear.debuffRes, pen: modifiers.pen, critBonus: modifiers.crit,
+    crit: (baseline.crit + gear.dex / 2) * factor(modifiers.crit),
+    critRes: sta / 2, debuffRes: gear.debuffRes, pen: modifiers.pen,
   }
   const defender = getCoeffByLevel(level)
   const attacker = getCoeffByLevel(enemyLevel)

@@ -155,7 +155,6 @@ export default {
   loadout_pen: "Set DEF Break",
   loadout_physEhp: "Physical effective HP",
   loadout_magEhp: "Magic effective HP",
-  loadout_critBonus: "Set CRIT bonus",
   equipmentUpgradeDescription: "Compare how gear base effects and reforged stats change effective HP.",
   equipmentValuesTitle: "Gear Stats by Level",
   equipmentValuesDescription: "Compare base stats, fully upgraded stats, and total bonus points across five gear sets by slot.",

@@ -35,7 +35,7 @@
             <tr v-for="stat in detailStats" :key="stat">
               <th scope="row">{{ statName(stat) }}</th>
               <td>{{ resultValue(resultA, stat) }}</td><td>{{ resultValue(resultB, stat) }}</td>
-              <td :class="changeClass(stat)">{{ stat === 'critBonus' ? signed(resultB.panel[stat] - resultA.panel[stat]) + '%' : signed(resultB.panel[stat] - resultA.panel[stat]) }}</td>
+              <td :class="changeClass(stat)">{{ signed(resultB.panel[stat] - resultA.panel[stat]) }}</td>
             </tr>
           </tbody>
         </table>
@@ -58,23 +58,23 @@ const { panel, panelMode, combat, loadoutBaseline } = useEquipmentConditions()
 const piece = (seriesId, level = 240, exclusive = false) => ({ seriesId, level, reinforcement: level, exclusive, shares: null })
 const loadoutA = ref({
   shares: [15, 15, 55, 15],
-  pieces: { weapon: piece(14, 470, true), accessory: piece(13), hands: piece(10, 470), head: piece(14), body: piece(13), feet: piece(10, 470) },
+  pieces: { weapon: piece(14, 500, true), accessory: piece(13), hands: piece(10, 500), head: piece(14), body: piece(13), feet: piece(10, 500) },
 })
 const loadoutB = ref({
   shares: [...loadoutA.value.shares],
-  pieces: { weapon: piece(14, 470, true), accessory: piece(14), hands: piece(14), head: piece(14), body: piece(14), feet: piece(14) },
+  pieces: { weapon: piece(14, 500, true), accessory: piece(14), hands: piece(14), head: piece(14), body: piece(14), feet: piece(14) },
 })
 const resultA = computed(() => buildEquipmentLoadout(loadoutBaseline.value, combat.value, loadoutA.value.pieces, loadoutA.value.shares))
 const resultB = computed(() => buildEquipmentLoadout(loadoutBaseline.value, combat.value, loadoutB.value.pieces, loadoutB.value.shares))
 const primaryStats = ['atk', 'hp', 'physEhp', 'magEhp']
 const detailStats = computed(() => [
-  'def', 'pdef', 'mdef', ...(panelMode.value === 'cordie' ? ['str', 'mag', 'dex'] : []), 'sta', 'critRes', 'debuffRes', 'pen', 'critBonus',
+  'def', 'pdef', 'mdef', ...(panelMode.value === 'cordie' ? ['str', 'mag', 'dex'] : []), 'sta', 'crit', 'critRes', 'debuffRes', 'pen',
 ])
 const number = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }))
 const changes = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2, signDisplay: 'exceptZero' }))
 const signed = value => changes.value.format(value)
-const statName = stat => t(['pen', 'physEhp', 'magEhp', 'critBonus'].includes(stat) ? `loadout_${stat}` : `upgrade_${stat}`)
-const resultValue = (result, stat) => result ? number.value.format(result.panel[stat]) + (stat === 'critBonus' ? '%' : '') : '—'
+const statName = stat => t(['pen', 'physEhp', 'magEhp'].includes(stat) ? `loadout_${stat}` : `upgrade_${stat}`)
+const resultValue = (result, stat) => result ? number.value.format(result.panel[stat]) : '—'
 
 function relativeChange(stat) {
   const a = resultA.value?.panel[stat]

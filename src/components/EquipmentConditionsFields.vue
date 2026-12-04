@@ -42,7 +42,7 @@ const { t, locale } = useI18n()
 const { panel, panelMode, sameLevel, enemyLevel, loadoutCustom, upgradeCustom, upgradeBaseline, loadoutBaseline } = useEquipmentConditions()
 const custom = computed(() => loadout ? loadoutCustom : upgradeCustom)
 const baseline = computed(() => loadout ? loadoutBaseline.value : upgradeBaseline.value)
-const comparisonStats = computed(() => loadout && panelMode.value === 'custom' ? ['hp', 'atk', 'sta', ...UPGRADE_STATS] : ['hp', ...UPGRADE_STATS])
+const comparisonStats = computed(() => loadout && panelMode.value === 'custom' ? ['hp', 'atk', 'crit', 'sta', ...UPGRADE_STATS] : ['hp', ...UPGRADE_STATS])
 const sharedFields = [
   { key: 'staminaBonus', label: 'upgradeStaminaBonus', step: 0.1 }, { key: 'hpBonus', label: 'upgradeHpBonus', step: 0.1 },
   { key: 'pen', label: 'upgradePen', step: 1 }, { key: 'pmPen', label: 'upgradePmPen', step: 1 },

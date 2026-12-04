@@ -155,7 +155,6 @@ export default {
   loadout_pen: "세트 방어 관통",
   loadout_physEhp: "물리 유효 생명력",
   loadout_magEhp: "마법 유효 생명력",
-  loadout_critBonus: "세트 치명타 보너스",
   equipmentUpgradeDescription: "장비 기본 효과와 연마 능력치가 유효 생명력에 미치는 영향을 비교합니다.",
   equipmentValuesTitle: "장비 레벨별 능력치",
   equipmentValuesDescription: "부위별로 5개 세트의 기본 효과, 최대 강화 효과, 추가 능력치 합계를 비교합니다.",

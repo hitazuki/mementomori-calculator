@@ -5,7 +5,7 @@ import { cordiePanel, DEFAULT_UPGRADE_PANEL, EQUAL_REFORGE } from '../src/engine
 
 const conditions = { ...DEFAULT_UPGRADE_PANEL, level: 470, enemyLevel: 470, staminaBonus: 0, hpBonus: 0 }
 const cordie = cordiePanel(470, 0, 0)
-const baseline = { ...cordie, mainStat: 'dex', atk: cordie.dex }
+const baseline = { ...cordie, mainStat: 'dex', atk: cordie.dex, crit: cordie.dex / 2 }
 const piece = (seriesId, level = 240, reinforcement = level, exclusive = false) => ({ seriesId, level, reinforcement, exclusive })
 const weapon = piece(14, 470, 470, true)
 
@@ -35,4 +35,14 @@ test('reinforcement level affects only the base effect and overrides affect the 
   assert.ok(c.panel.atk > b.panel.atk)
   assert.ok(c.panel.hp < b.panel.hp)
   assert.equal(buildEquipmentLoadout(baseline, conditions, { hands: piece(10, 470, 471) }, EQUAL_REFORGE), null)
+})
+
+test('critical rating adds half the gear dexterity before applying the set bonus', () => {
+  const custom = { ...baseline, crit: 1000 }
+  const hands = { ...piece(11), shares: [15, 15, 55, 15] }
+  const a = buildEquipmentLoadout(custom, conditions, { hands }, EQUAL_REFORGE)
+  const b = buildEquipmentLoadout(custom, conditions, { hands, feet: hands }, EQUAL_REFORGE)
+  const gearDex = a.panel.dex - custom.dex
+  assert.equal(a.panel.crit, 1000 + gearDex / 2)
+  assert.equal(b.panel.crit, (1000 + gearDex) * 1.12)
 })

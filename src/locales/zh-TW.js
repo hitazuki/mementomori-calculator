@@ -155,7 +155,6 @@ export default {
   loadout_pen: "套裝防禦貫通",
   loadout_physEhp: "物理等效生命",
   loadout_magEhp: "魔法等效生命",
-  loadout_critBonus: "套裝暴擊加成",
   equipmentUpgradeDescription: "比較各部位基礎屬性與打磨四維對等效生命的影響。",
   equipmentValuesTitle: "裝備等級數值對照",
   equipmentValuesDescription: "按部位比較五套裝的基礎屬性、滿強化屬性和四維總點數。",
