@@ -1,7 +1,7 @@
 <template>
   <section class="upgrade-panel">
     <details class="card upgrade-config">
-      <summary><strong>{{ t('upgradeConfig') }}</strong><span class="upgrade-config-summary">{{ t(panelMode === 'cordie' ? 'upgradeCordie' : 'upgradeCustom') }} · {{ t('upgradeLevel') }} {{ panel.level }} · {{ t('upgrade_hp') }} {{ number(baseline.hp) }}</span></summary>
+      <summary><strong>{{ t('upgradeConfig') }}</strong><span class="upgrade-config-summary">{{ selectionLabel }} · {{ t('upgradeLevel') }} {{ panel.level }} · {{ t('upgrade_hp') }} {{ number(baseline.hp) }}</span></summary>
       <div class="upgrade-config-body">
     <h3>{{ t('equipmentCommonConditions') }}</h3>
     <EquipmentConditionsFields />
@@ -77,6 +77,7 @@ import { LineChart } from 'echarts/charts'
 import { GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkLineComponent, MarkPointComponent } from 'echarts/components'
 import VChart from './ActiveChart.vue'
 import EquipmentConditionsFields from './EquipmentConditionsFields.vue'
+import { useEquipmentCharacterCatalog } from '../composables/useEquipmentCharacterCatalog.js'
 import { useEquipmentConditions } from '../composables/useEquipmentConditions.js'
 import { getMoriTheme, LINE_COLORS } from '../utils/chartTheme.js'
 import { currentTheme } from '../utils/themeStore.js'
@@ -88,7 +89,8 @@ import {
 
 use([CanvasRenderer, LineChart, GridComponent, TooltipComponent, LegendComponent, DataZoomComponent, MarkLineComponent, MarkPointComponent])
 const { t, locale } = useI18n()
-const { panel, panelMode, upgradeBaseline: baseline, combat } = useEquipmentConditions()
+const { panel, upgradeBaseline: baseline, combat } = useEquipmentConditions()
+const { selectionLabel } = useEquipmentCharacterCatalog()
 const damageType = ref('phys')
 let nextId = 0
 const slotBonus = slot => DEFAULT_UPGRADE_BONUSES[EQUIPMENT_SLOTS[slot]] ?? { outsideBonus: 0, insideBonus: 0 }

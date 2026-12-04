@@ -1,12 +1,13 @@
 import { calcDamageRate } from './damageCalc.js'
 import { getCoeffByLevel } from '../constants/levelTable.js'
+import { DEFAULT_EQUIPMENT_CHARACTER, equipmentCharacterWeaponTiers } from './equipmentCharacterStats.js'
 import { allocateReforge, CHARACTER_LEVEL_RANGE, EQUIPMENT_SLOTS, EQUIPMENT_UPGRADE_DATA, FOUR_STATS } from './equipmentUpgradeCalc.js'
 
 const factor = percent => 1 + percent / 100
 const nonnegative = value => Number.isFinite(value) && value >= 0
 
-export function loadoutTiers(slot, seriesId, exclusive = false, data = EQUIPMENT_UPGRADE_DATA) {
-  if (exclusive) return slot === 'weapon' ? data.cordieWeapons[seriesId] ?? [] : []
+export function loadoutTiers(slot, seriesId, exclusive = false, data = EQUIPMENT_UPGRADE_DATA, characterId = DEFAULT_EQUIPMENT_CHARACTER) {
+  if (exclusive) return slot === 'weapon' ? equipmentCharacterWeaponTiers(characterId, seriesId) : []
   return data.series.find(series => series.id === seriesId)?.slots[slot]?.rows ?? []
 }
 
@@ -21,7 +22,7 @@ export function buildEquipmentLoadout(baseline, conditions, pieces, shares, data
   for (const [slot, stat] of Object.entries(EQUIPMENT_SLOTS)) {
     const piece = pieces[slot]
     if (!piece?.seriesId) continue
-    const row = loadoutTiers(slot, piece.seriesId, piece.exclusive, data).find(tier => tier[0] === piece.level)
+    const row = loadoutTiers(slot, piece.seriesId, piece.exclusive, data, baseline.characterId).find(tier => tier[0] === piece.level)
     const coefficient = data.coefficients[piece.reinforcement]
     if (!row || piece.level > level || !Number.isInteger(piece.reinforcement) || piece.reinforcement < 0 || piece.reinforcement > piece.level
       || !Number.isFinite(coefficient) || coefficient <= 0) return null

@@ -8,7 +8,7 @@
     <details class="card loadout-conditions">
       <summary>
         <strong>{{ t('equipmentCommonConditions') }}</strong>
-        <span>{{ t(panelMode === 'cordie' ? 'upgradeCordie' : 'upgradeCustom') }} · Lv{{ panel.level }} · {{ t('upgradeEnemyLevel') }} {{ combat.enemyLevel }}</span>
+        <span>{{ selectionLabel }} · Lv{{ panel.level }} · {{ t('upgradeEnemyLevel') }} {{ combat.enemyLevel }}</span>
       </summary>
       <EquipmentConditionsFields loadout />
     </details>
@@ -22,8 +22,8 @@
     </div>
 
     <div class="loadout-editor-grid">
-      <EquipmentLoadoutEditor :title="t('loadoutA')" :loadout="loadoutA" :result="resultA" :main-stat="loadoutBaseline.mainStat ?? 'dex'" :character-level="panel.level" />
-      <EquipmentLoadoutEditor :title="t('loadoutB')" :loadout="loadoutB" :result="resultB" :main-stat="loadoutBaseline.mainStat ?? 'dex'" :character-level="panel.level" copyable @copy="copyA" />
+      <EquipmentLoadoutEditor :title="t('loadoutA')" :loadout="loadoutA" :result="resultA" :main-stat="loadoutBaseline.mainStat ?? 'dex'" :character-id="characterId" :character-level="panel.level" />
+      <EquipmentLoadoutEditor :title="t('loadoutB')" :loadout="loadoutB" :result="resultB" :main-stat="loadoutBaseline.mainStat ?? 'dex'" :character-id="characterId" :character-level="panel.level" copyable @copy="copyA" />
     </div>
 
     <details v-if="resultA && resultB" class="card loadout-breakdown">
@@ -46,15 +46,18 @@
 </template>
 
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EquipmentConditionsFields from '../components/EquipmentConditionsFields.vue'
 import EquipmentLoadoutEditor from '../components/EquipmentLoadoutEditor.vue'
 import { useEquipmentConditions } from '../composables/useEquipmentConditions.js'
+import { useEquipmentCharacterCatalog } from '../composables/useEquipmentCharacterCatalog.js'
 import { buildEquipmentLoadout } from '../engine/equipmentLoadoutCalc.js'
+import { equipmentCharacterWeaponTiers } from '../engine/equipmentCharacterStats.js'
 
 const { t, locale } = useI18n()
-const { panel, panelMode, combat, loadoutBaseline } = useEquipmentConditions()
+const { panel, panelMode, characterId, combat, loadoutBaseline } = useEquipmentConditions()
+const { selectionLabel } = useEquipmentCharacterCatalog()
 const piece = (seriesId, level = 240, exclusive = false) => ({ seriesId, level, reinforcement: level, exclusive, shares: null })
 const loadoutA = ref({
   shares: [15, 15, 55, 15],
@@ -64,11 +67,17 @@ const loadoutB = ref({
   shares: [...loadoutA.value.shares],
   pieces: { weapon: piece(14, 500, true), accessory: piece(14), hands: piece(14), head: piece(14), body: piece(14), feet: piece(14) },
 })
+watch(characterId, id => {
+  for (const loadout of [loadoutA.value, loadoutB.value]) {
+    const weapon = loadout.pieces.weapon
+    if (weapon.exclusive && !equipmentCharacterWeaponTiers(id, weapon.seriesId).some(tier => tier[0] === weapon.level)) weapon.exclusive = false
+  }
+})
 const resultA = computed(() => buildEquipmentLoadout(loadoutBaseline.value, combat.value, loadoutA.value.pieces, loadoutA.value.shares))
 const resultB = computed(() => buildEquipmentLoadout(loadoutBaseline.value, combat.value, loadoutB.value.pieces, loadoutB.value.shares))
 const primaryStats = ['atk', 'hp', 'physEhp', 'magEhp']
 const detailStats = computed(() => [
-  'def', 'pdef', 'mdef', ...(panelMode.value === 'cordie' ? ['str', 'mag', 'dex'] : []), 'sta', 'crit', 'critRes', 'debuffRes', 'pen',
+  'def', 'pdef', 'mdef', ...(panelMode.value === 'preset' ? ['str', 'mag', 'dex'] : []), 'sta', 'crit', 'critRes', 'debuffRes', 'pen',
 ])
 const number = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2 }))
 const changes = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2, signDisplay: 'exceptZero' }))

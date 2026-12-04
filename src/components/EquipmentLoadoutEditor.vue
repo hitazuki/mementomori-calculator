@@ -78,8 +78,8 @@ import { useI18n } from 'vue-i18n'
 import { adjustReforge, EQUIPMENT_SLOTS, EQUIPMENT_UPGRADE_DATA, EQUAL_REFORGE, FOUR_STATS } from '../engine/equipmentUpgradeCalc.js'
 import { loadoutTiers } from '../engine/equipmentLoadoutCalc.js'
 
-const { title, loadout, result, mainStat, characterLevel, copyable } = defineProps({
-  title: String, loadout: Object, result: Object, mainStat: String, characterLevel: [Number, String], copyable: Boolean,
+const { title, loadout, result, mainStat, characterId, characterLevel, copyable } = defineProps({
+  title: String, loadout: Object, result: Object, mainStat: String, characterId: Number, characterLevel: [Number, String], copyable: Boolean,
 })
 defineEmits(['copy'])
 const { t, locale } = useI18n()
@@ -90,10 +90,10 @@ const number = value => format.value.format(value)
 const summary = shares => shares.map(number).join(' / ') + '%'
 const statName = stat => t(stat === 'pen' ? 'loadoutDefensePen' : `upgrade_${stat}`)
 const focusShares = () => FOUR_STATS.map(key => key === mainStat ? 55 : 15)
-const hasExclusive = id => Boolean(EQUIPMENT_UPGRADE_DATA.cordieWeapons[id])
+const hasExclusive = id => loadoutTiers('weapon', id, true, EQUIPMENT_UPGRADE_DATA, characterId).length > 0
 const tiers = slot => {
   const { seriesId, exclusive } = loadout.pieces[slot]
-  return loadoutTiers(slot, seriesId, exclusive)
+  return loadoutTiers(slot, seriesId, exclusive, EQUIPMENT_UPGRADE_DATA, characterId)
 }
 
 function updateSeries(slot) {

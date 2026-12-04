@@ -35,7 +35,7 @@ import CharacterCatalogTraits from '../components/CharacterCatalogTraits.vue'
 import CharacterCatalogProfile from '../components/CharacterCatalogProfile.vue'
 import CharacterCatalogImage from '../components/CharacterCatalogImage.vue'
 import { RATING_AXES, RATING_MAX } from '../utils/characterRatings.js'
-import { filterCharacters, ratingIndex } from '../utils/characterCatalog.js'
+import { filterCharacters, loadCharacterCatalogIndex, ratingIndex } from '../utils/characterCatalog.js'
 import { characterThumbnailPath } from '../utils/imageAssets.js'
 const { t, locale } = useI18n()
 const base = import.meta.env.BASE_URL
@@ -54,21 +54,14 @@ async function loadRatings() {
   finally { ratingLoading.value = false }
 }
 watch(sort, value => { if (value === 'rating' && !ratings.value) loadRatings() })
-const cache = new Map()
 const catalogRoot = ref(null)
 let request = 0
 async function load() {
   const version = ++request, language = locale.value
   loading.value = true; error.value = false
   try {
-    if (!cache.has(language)) {
-      const response = await fetch(`${base}data/character-catalog/${language}/index.json`)
-      if (!response.ok) throw new Error(`HTTP ${response.status}`)
-      const data = await response.json()
-      if (data.schemaVersion !== 2 || !Number.isInteger(data.shardSize) || !Array.isArray(data.characters)) throw new Error('Invalid catalog')
-      cache.set(language, data)
-    }
-    if (version === request) characters.value = cache.get(language).characters
+    const data = await loadCharacterCatalogIndex(language)
+    if (version === request) characters.value = data.characters
   } catch { if (version === request) error.value = true }
   finally { if (version === request) loading.value = false }
 }
@@ -85,8 +78,8 @@ async function loadDetail() {
   selectedDetail.value = detailCache.get(key) ?? null; detailLoading.value = !selectedDetail.value; detailError.value = false
   if (selectedDetail.value) return
   try {
-    const index = cache.get(language)
-    const shardSize = index?.shardSize ?? 20
+    const { shardSize } = await loadCharacterCatalogIndex(language)
+    if (version !== detailRequest) return
     const shard = Math.floor((id - 1) / shardSize)
     const response = await fetch(`${base}data/character-catalog/${language}/details/${shard}.json`, { signal: detailController.signal })
     if (!response.ok) throw new Error(`HTTP ${response.status}`)

@@ -11,7 +11,7 @@ test('equipment chart responds to baseline, reforge, incoming damage and both ge
   const config = page.locator('.upgrade-config')
   const level = config.getByLabel('角色等级', { exact: true })
   const source = config.getByLabel('面板来源')
-  await expect(source).toHaveValue('cordie')
+  await expect(source).toHaveValue('preset')
   await expect(config.locator('output').first()).toHaveText('32,981,510')
   await level.fill('501')
   await expect(config.locator('output').first()).toHaveText('33,084,440')
@@ -24,7 +24,7 @@ test('equipment chart responds to baseline, reforge, incoming damage and both ge
   await source.selectOption('custom')
   const customHp = config.getByLabel('最大生命', { exact: true })
   await customHp.fill('50000000')
-  await source.selectOption('cordie')
+  await source.selectOption('preset')
   await source.selectOption('custom')
   await expect(customHp).toHaveValue('50000000')
 

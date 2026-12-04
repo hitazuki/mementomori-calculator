@@ -37,12 +37,34 @@ test('shares conditions across views and applies set effects after editing', asy
   await expect(page.getByLabel('角色等级', { exact: true })).toHaveValue('470')
 })
 
+test('filters avatar choices by element and shares the selected character and rarity', async ({ page }) => {
+  await page.getByText('装备分析共用条件', { exact: true }).click()
+  const picker = page.locator('.equipment-character')
+  await picker.getByText('选择角色', { exact: true }).click()
+  await picker.getByLabel('属性筛选').selectOption('1')
+  await expect(picker.getByRole('button', { name: '科迪', exact: true })).toHaveCount(0)
+  const florence = picker.getByRole('button', { name: '佛罗伦斯', exact: true })
+  await expect(florence.locator('img')).toHaveAttribute('src', /character-thumbnails\/8\.webp$/)
+  await florence.click()
+  await picker.getByLabel('当前稀有度').selectOption('8')
+  await expect(picker.locator('summary')).toContainText('佛罗伦斯 SR')
+  await expect(page.locator('[data-stat="atk"] .loadout-values')).not.toHaveText('— → —')
+
+  await page.locator('.sidebar').getByText('装备升级收益分析', { exact: true }).click()
+  await page.getByText('调整参数与方案', { exact: true }).click()
+  await expect(page.locator('.equipment-character summary')).toContainText('佛罗伦斯 SR')
+  await expect(page.getByLabel('当前稀有度')).toHaveValue('8')
+})
+
 test.describe('mobile loadout', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
   test('fits both editors and copies equipment by touch', async ({ page }) => {
     await expect(page.locator('.loadout-editor')).toHaveCount(2)
     await page.getByRole('button', { name: '复制 A 到 B' }).tap()
     await expect(page.locator('[data-stat="atk"] output')).toHaveText('0%')
+    await page.getByText('装备分析共用条件', { exact: true }).tap()
+    await page.getByText('选择角色', { exact: true }).tap()
+    await expect(page.locator('.equipment-character-grid button').first()).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   })
 })

@@ -74,7 +74,7 @@ test('compares effective HP with shared conditions and a selectable incoming dam
   await expect(page.getByRole('heading', { name: '等效生命 · 魔法伤害' })).toBeVisible()
   await expect.poll(() => values.allTextContents()).not.toEqual(physical)
 
-  await page.locator('.equipment-values-conditions summary').click()
+  await page.locator('.equipment-values-conditions > summary').click()
   await page.getByLabel('角色等级', { exact: true }).fill('200')
   await expect(page.locator('.equipment-values-panel > [role="status"]')).toContainText('无可升级档位')
   await expect(plot).toHaveCount(0)

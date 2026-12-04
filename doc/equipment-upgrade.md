@@ -2,7 +2,7 @@
 
 ## 角色和战斗基准
 
-- 默认使用科迪 LR+5 的 Lv500 裸装估算。调整角色等级会重算四维、生命和物魔防御。普通防御固定为 7。自定义面板填写扣除被测装备后的最大生命与三防，保留其他装备、符石、秘仪等贡献。
+- 默认使用科迪 LR+5 的 Lv500 裸装估算。调整角色等级会重算四维、生命和物魔防御，普通防御取所选角色的初始值（科迪为 7）。自定义面板填写扣除被测装备后的最大生命与三防，保留其他装备、符石、秘仪等贡献。
 - 预设以 `CharacterPotentialMB.TotalBaseParameter` 取得整数等级潜力基数。计算 `潜力基数 × m + b` 后，按 `CharacterMB.BaseParameterCoefficient / BaseParameterGrossCoefficient` 分配并逐项向下取整。系数来自 `CharacterPotentialCoefficientMB` 的初始 SR、当前 LR+5 行（Id 815，稀有度 16384）。基础生命为耐力 ×10，物防为力量，魔防为魔力。 [等级潜力基数](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/CharacterPotentialMB.json) [稀有度系数](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/CharacterPotentialCoefficientMB.json)
 - 用公开的角色图鉴面板核对同一公式的 LR、Lv240 结果。物防 631,721、魔防 554,510、生命 4,843,190、普通防御 7。科迪 `InitialBattleParameter.HP` 为 −2，直接加到上述已取整生命会得到 4,843,188。预设按已匹配口径使用耐力 ×10。LR+5 高等级裸装个位数与游戏未进一步核对。 [图鉴面板实测与派生关系](https://note.com/wazu_019/n/n5fe5ef49ba1c) [LR Lv240 面板记录](https://dark.namu.moe/w/%EC%BD%9C%EB%94%94(%EB%A9%94%EB%A9%98%ED%86%A0%20%EB%AA%A8%EB%A6%AC)#s-2)
 - 场外耐力和场外生命的默认值均为 0%。耐力先乘耐力倍率，再按 ×10 派生生命，最后乘生命倍率。装备耐力派生的暴击抗性使用加成后的耐力 ×0.5。预设的基础生命也使用两项倍率。自定义面板中的生命已包含场外加成，倍率只作用于被测装备增量。
@@ -21,7 +21,11 @@
 - 悬浮曲线对比同收益档位，≈ 表示插值结果，同时列出首个达到该收益的真实档位。图表保留用户设置的缩放区间。
 - 装备等级数值对照提供单件装备的绝对等效生命。五套装备使用升级收益页的共用面板、同一种受击类型及默认场内外防御设置。装备按满强化和四维各 25% 计算，档位受角色等级限制。原始装备指标仍覆盖完整等级区间。
 
-## 数据复现
+## 角色选择与数据复现
+
+- 装备分析三页的角色预设共享角色、稀有度和等级，默认科迪 LR+5。角色列表加载现有图鉴五语言索引及缩略头像，并支持属性筛选。角色参数由 `CharacterMB`、`CharacterPotentialCoefficientMB` 和秘仪 Rank 数据生成，稀有度选择覆盖标准初始 N、R、SR 的进化范围，以及 SR 在已收录秘仪贡献下的上限。初始 R 的额外进化解锁另计。角色等级保留为模拟条件，用于对照同等级下的不同稀有度。
+- `equipmentCharacters.json` 保存每个角色的系数与基础属性修正，复用整数等级潜力表。四维按 Master 的总权重计算。攻击力使用职业对应的力量、战技或魔力，计入初始攻击值。最大生命沿用耐力 ×10 的裸装估算口径。专武按 `EquipmentExclusiveEffectMB.CharacterId` 关联装备记录，并对相同基础曲线去重。
+- 运行 `node scripts/generate_equipment_characters.mjs <master-directory> [equipment-master-directory] [--check]` 更新角色面板数据。第二个目录可用于显式提供装备快照。本次角色数据于 2026-12-04 从远程 Master 核对，装备完整远程文件读取超时后保留本地装备快照中能准确关联的专武。图鉴名称、头像和属性沿用既有资料。 [角色 Master](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/CharacterMB.json) [成长系数](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/CharacterPotentialCoefficientMB.json) [秘仪](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/CharacterCollectionMB.json) [秘仪等级](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/CharacterCollectionLevelMB.json) [专武归属](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/EquipmentExclusiveEffectMB.json)
 
 运行 `node scripts/generate_equipment_upgrade.mjs <master-directory>` 生成 `src/constants/equipmentUpgrade.json`。附加 `--check` 可验证快照。运行、构建和测试使用提交的精简数据。
 

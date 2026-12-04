@@ -1,5 +1,23 @@
 import { RATING_AXES, RATING_MAX, RATING_VERSION, validRatingScore } from './characterRatings.js'
 
+const indexRequests = new Map()
+
+export function loadCharacterCatalogIndex(language) {
+  if (!indexRequests.has(language)) {
+    const request = fetch(`${import.meta.env.BASE_URL}data/character-catalog/${language}/index.json`).then(async response => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const data = await response.json()
+      if (data.schemaVersion !== 2 || !Number.isInteger(data.shardSize) || !Array.isArray(data.characters)) throw new Error('Invalid catalog')
+      return data
+    }).catch(error => {
+      indexRequests.delete(language)
+      throw error
+    })
+    indexRequests.set(language, request)
+  }
+  return indexRequests.get(language)
+}
+
 export function ratingIndex(data) {
   if (data?.schemaVersion !== 1 || data.rubricVersion !== RATING_VERSION || data.scaleMax !== RATING_MAX || !Array.isArray(data.characters)) throw new Error('Invalid rating index')
   const result = {}

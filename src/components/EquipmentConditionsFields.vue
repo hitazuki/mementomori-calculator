@@ -1,8 +1,9 @@
 <template>
+    <EquipmentCharacterPicker v-if="panelMode === 'preset'" />
     <div class="conditions-fields">
       <label>{{ t('upgradePanelSource') }}
         <select v-model="panelMode" class="form-select">
-          <option value="cordie">{{ t('upgradeCordie') }}</option>
+          <option value="preset">{{ t('equipmentCharacterPreset') }}</option>
           <option value="custom">{{ t('upgradeCustom') }}</option>
         </select>
       </label>
@@ -25,15 +26,16 @@
         </select>
       </label>
     </div>
-    <p v-if="panelMode === 'cordie'" class="conditions-preview">
+    <p v-if="panelMode === 'preset'" class="conditions-preview">
       <span v-for="stat in FOUR_STATS" :key="stat">{{ t(`upgrade_${stat}`) }} {{ number(baseline[stat]) }}</span>
     </p>
-    <p class="view-desc conditions-hint">{{ t(panelMode === 'cordie' ? 'upgradePresetHint' : loadout ? 'loadoutCustomHint' : 'upgradeCustomHint') }}</p>
+    <p class="view-desc conditions-hint">{{ t(panelMode === 'preset' ? 'upgradePresetHint' : loadout ? 'loadoutCustomHint' : 'upgradeCustomHint') }}</p>
 </template>
 
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import EquipmentCharacterPicker from './EquipmentCharacterPicker.vue'
 import { CHARACTER_LEVEL_RANGE, FOUR_STATS, UPGRADE_STATS } from '../engine/equipmentUpgradeCalc.js'
 import { useEquipmentConditions } from '../composables/useEquipmentConditions.js'
 
