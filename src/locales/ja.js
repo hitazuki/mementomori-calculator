@@ -1,8 +1,10 @@
 import { characterCatalogTranslations } from './characterCatalog.js'
 import { raidTranslations } from './raid.js'
 import { serialCodeTranslations } from './serialCode.js'
+import { fountainTranslations } from './fountain.js'
 
 export default {
+  ...fountainTranslations['ja'],
   shopPlanTitle: "最適な交換プラン",
   shopPlanNote: "未交換の状態を前提に、現在のアイテム評価で予算内の合計価値を最大化します。",
   shopPlanCalculate: "プランを計算",

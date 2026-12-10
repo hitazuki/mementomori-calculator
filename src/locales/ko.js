@@ -1,8 +1,10 @@
 import { characterCatalogTranslations } from './characterCatalog.js'
 import { raidTranslations } from './raid.js'
 import { serialCodeTranslations } from './serialCode.js'
+import { fountainTranslations } from './fountain.js'
 
 export default {
+  ...fountainTranslations['ko'],
   shopPlanTitle: "최적 교환 계획",
   shopPlanNote: "모든 상품을 아직 교환하지 않은 것으로 가정하고 현재 점수로 예산 내 아이템 총가치를 최대화합니다.",
   shopPlanCalculate: "계획 계산",

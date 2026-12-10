@@ -1,8 +1,10 @@
 import { characterCatalogTranslations } from './characterCatalog.js'
 import { raidTranslations } from './raid.js'
 import { serialCodeTranslations } from './serialCode.js'
+import { fountainTranslations } from './fountain.js'
 
 export default {
+  ...fountainTranslations['zh-TW'],
   shopPlanTitle: "最優兌換方案",
   shopPlanNote: "按全部未兌換及目前道具評分計算，在預算內最大化道具總價值。",
   shopPlanCalculate: "計算方案",

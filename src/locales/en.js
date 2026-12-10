@@ -1,8 +1,10 @@
 import { characterCatalogTranslations } from './characterCatalog.js'
 import { raidTranslations } from './raid.js'
 import { serialCodeTranslations } from './serialCode.js'
+import { fountainTranslations } from './fountain.js'
 
 export default {
+  ...fountainTranslations['en'],
   shopPlanTitle: "Optimal exchange plan",
   shopPlanNote: "Assumes no prior exchanges and maximizes total item value within budget using current scores.",
   shopPlanCalculate: "Calculate plan",

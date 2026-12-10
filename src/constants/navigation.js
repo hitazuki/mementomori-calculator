@@ -106,6 +106,14 @@ export const NAV_GROUPS = [
     labelKey: 'navGroupOtherTools',
     items: [
       {
+        id: 'fountain',
+        icon: '⛲',
+        labelKey: 'fountainNav',
+        descriptionKey: 'fountainDescription',
+        viewId: 'fountain',
+        matchViews: ['fountain'],
+      },
+      {
         id: 'mysterium',
         icon: '🔮',
         labelKey: 'navMysterium',
@@ -159,6 +167,7 @@ export const VIEW_DEFINITIONS = {
   table: { name: 'TableExportView', cache: true, load: () => import('../views/TableExportView.vue') },
   raidTable: { name: 'RaidTableView', cache: true, load: () => import('../views/RaidTableView.vue') },
   mysterium: { name: 'MysteriumPanelView', cache: true, load: () => import('../views/MysteriumPanelView.vue') },
+  fountain: { name: 'FountainView', cache: true, load: () => import('../views/FountainView.vue') },
   shopExchange: { name: 'ShopExchangeView', cache: true, load: () => import('../views/ShopExchangeView.vue') },
   packCalc: { name: 'PackCalculatorView', cache: true, load: () => import('../views/PackCalculatorView.vue') },
   packCompare: { name: 'PackComparisonView', cache: true, load: () => import('../views/PackComparisonView.vue') },
