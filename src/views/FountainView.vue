@@ -89,89 +89,91 @@
         </fieldset>
       </section>
 
-      <section class="card fountain-section fountain-summary" :aria-label="t('fountainRewardChart')">
-        <div class="fountain-overview-heading">
-          <h2 class="card-title">{{ t('fountainRewardChart') }}</h2>
-          <span class="fountain-profile-tag">{{ profileLabel(activeId) }} · {{ translatePart(strategy) }}</span>
-        </div>
-        <p v-if="status !== 'ready'" class="fountain-note" role="status">
-          {{ status === 'invalidLimit' ? t('fountainInvalidLimit', { max: FOUNTAIN_MAX_REFRESHES }) : translatePart(status) }}
-          <button v-if="status === 'failed'" class="btn btn-ghost btn-sm" type="button" @click="recalculate">
-            {{ t('fountainRetry') }}
-          </button>
-        </p>
-        <template v-if="activeResult">
-          <dl class="fountain-metrics">
-            <div>
-              <dt>{{ t('fountainNetValue') }}</dt>
-              <dd>{{ number(strategyRows[strategy].netValue) }}</dd>
-            </div>
-            <div>
-              <dt>{{ t('fountainNetDiamonds') }}</dt>
-              <dd>{{ number(strategyRows[strategy].netDiamonds) }}</dd>
-            </div>
-            <div>
-              <dt>{{ t('fountainSlotValue') }}</dt>
-              <dd>{{ number(activeResult.singleSlotValue) }}</dd>
-            </div>
-          </dl>
-          <ul class="fountain-reward-chart">
-            <li v-for="reward in FOUNTAIN_REWARDS" :key="reward" class="fountain-reward">
-              <div class="fountain-item fountain-reward-label">
-                <img :src="rewardIcon(reward)" alt="" width="28" height="28">
-                <span>{{ metricLabel(reward) }}</span>
+      <div class="fountain-results">
+        <section class="card fountain-section fountain-summary" :aria-label="t('fountainRewardChart')">
+          <div class="fountain-overview-heading">
+            <h2 class="card-title">{{ t('fountainRewardChart') }}</h2>
+            <span class="fountain-profile-tag">{{ profileLabel(activeId) }} · {{ translatePart(strategy) }}</span>
+          </div>
+          <p v-if="status !== 'ready'" class="fountain-note" role="status">
+            {{ status === 'invalidLimit' ? t('fountainInvalidLimit', { max: FOUNTAIN_MAX_REFRESHES }) : translatePart(status) }}
+            <button v-if="status === 'failed'" class="btn btn-ghost btn-sm" type="button" @click="recalculate">
+              {{ t('fountainRetry') }}
+            </button>
+          </p>
+          <template v-if="activeResult">
+            <dl class="fountain-metrics">
+              <div>
+                <dt>{{ t('fountainNetValue') }}</dt>
+                <dd>{{ number(strategyRows[strategy].netValue) }}</dd>
               </div>
-              <div
-                v-for="profile in profiles"
-                :key="profile.id"
-                class="fountain-bar-row"
-                :class="['fountain-bars-' + profile.id, { 'fountain-active-bar': activeId === profile.id }]"
-              >
-                <span>{{ profile.id.toUpperCase() }}</span>
-                <span class="fountain-bar-track" aria-hidden="true">
-                  <span :style="{ width: barWidth(reward, profile.id) }"></span>
-                </span>
-                <strong>{{ number(comparison[profile.id][reward], reward) }}</strong>
+              <div>
+                <dt>{{ t('fountainNetDiamonds') }}</dt>
+                <dd>{{ number(strategyRows[strategy].netDiamonds) }}</dd>
               </div>
-            </li>
-          </ul>
-          <p class="fountain-note">{{ t('fountainChartNote') }}</p>
-        </template>
-      </section>
+              <div>
+                <dt>{{ t('fountainSlotValue') }}</dt>
+                <dd>{{ number(activeResult.singleSlotValue) }}</dd>
+              </div>
+            </dl>
+            <ul class="fountain-reward-chart">
+              <li v-for="reward in FOUNTAIN_REWARDS" :key="reward" class="fountain-reward">
+                <div class="fountain-item fountain-reward-label">
+                  <img :src="rewardIcon(reward)" alt="" width="28" height="28">
+                  <span>{{ metricLabel(reward) }}</span>
+                </div>
+                <div
+                  v-for="profile in profiles"
+                  :key="profile.id"
+                  class="fountain-bar-row"
+                  :class="['fountain-bars-' + profile.id, { 'fountain-active-bar': activeId === profile.id }]"
+                >
+                  <span>{{ profile.id.toUpperCase() }}</span>
+                  <span class="fountain-bar-track" aria-hidden="true">
+                    <span :style="{ width: barWidth(reward, profile.id) }"></span>
+                  </span>
+                  <strong>{{ number(comparison[profile.id][reward], reward) }}</strong>
+                </div>
+              </li>
+            </ul>
+            <p class="fountain-note">{{ t('fountainChartNote') }}</p>
+          </template>
+        </section>
+
+        <section v-if="result" class="card fountain-section fountain-returns" :aria-label="t('fountainReturns')">
+          <h2 class="card-title">{{ t('fountainReturns') }}</h2>
+          <p class="fountain-note">{{ t('fountainStrategyNote', { profile: profileLabel(activeId) }) }}</p>
+          <template v-if="maxRefreshes > 0">
+            <p class="fountain-note">{{ t('fountainBudgetNote', { count: maxRefreshes }) }}</p>
+            <p class="fountain-budget-delta">
+              {{ t('fountainBudgetDifference', { value: quantity.format(budgetDifference) }) }}
+            </p>
+          </template>
+          <div class="fountain-scroll" tabindex="0" role="region" :aria-label="t('fountainReturns')">
+            <table class="data-table fountain-table">
+              <thead><tr>
+                <th scope="col">{{ t('fountainMetric') }}</th>
+                <th v-for="id in availableStrategies" :key="id" scope="col" :class="{ 'fountain-selected': id === strategy }">
+                  <button type="button" class="fountain-column-button" :aria-pressed="id === strategy" @click="strategy = id">
+                    {{ translatePart(id) }}
+                  </button>
+                </th>
+              </tr></thead>
+              <tbody>
+                <tr v-for="metric in strategyMetrics" :key="metric">
+                  <th scope="row">{{ metricLabel(metric) }}</th>
+                  <td v-for="id in availableStrategies" :key="id" :class="{ 'fountain-selected': id === strategy }">
+                    {{ number(strategyRows[id][metric], metric) }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
     </div>
 
     <template v-if="result">
-      <section class="card fountain-section" :aria-label="t('fountainReturns')">
-        <h2 class="card-title">{{ t('fountainReturns') }}</h2>
-        <p class="fountain-note">{{ t('fountainStrategyNote', { profile: profileLabel(activeId) }) }}</p>
-        <template v-if="maxRefreshes > 0">
-          <p class="fountain-note">{{ t('fountainBudgetNote', { count: maxRefreshes }) }}</p>
-          <p class="fountain-budget-delta">
-            {{ t('fountainBudgetDifference', { value: quantity.format(budgetDifference) }) }}
-          </p>
-        </template>
-        <div class="fountain-scroll" tabindex="0" role="region" :aria-label="t('fountainReturns')">
-          <table class="data-table fountain-table">
-            <thead><tr>
-              <th scope="col">{{ t('fountainMetric') }}</th>
-              <th v-for="id in availableStrategies" :key="id" scope="col" :class="{ 'fountain-selected': id === strategy }">
-                <button type="button" class="fountain-column-button" :aria-pressed="id === strategy" @click="strategy = id">
-                  {{ translatePart(id) }}
-                </button>
-              </th>
-            </tr></thead>
-            <tbody>
-              <tr v-for="metric in strategyMetrics" :key="metric">
-                <th scope="row">{{ metricLabel(metric) }}</th>
-                <td v-for="id in availableStrategies" :key="id" :class="{ 'fountain-selected': id === strategy }">
-                  {{ number(strategyRows[id][metric], metric) }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-
       <section class="card fountain-section" :aria-label="t('fountainComparison')">
         <h2 class="card-title">{{ t('fountainComparison') }}</h2>
         <p class="fountain-note">{{ t('fountainCompareNote', { strategy: translatePart(strategy) }) }}</p>
@@ -500,6 +502,7 @@ function rewardQuantity(outcome) {
 <style scoped>
 .fountain-layout,
 .fountain-section,
+.fountain-results,
 .fountain-probability-body {
   display: grid;
   gap: 12px;
@@ -513,6 +516,7 @@ function rewardQuantity(outcome) {
 
 .fountain-overview {
   display: grid;
+  align-items: start;
   grid-template-columns: minmax(300px, 2fr) minmax(0, 5fr);
   gap: 12px;
 }
@@ -772,6 +776,11 @@ function rewardQuantity(outcome) {
 .fountain-table :is(th, td) {
   white-space: nowrap;
   padding: 8px 10px;
+}
+
+.fountain-returns .fountain-table thead th {
+  min-width: 60px;
+  white-space: normal;
 }
 
 .fountain-table tbody th {

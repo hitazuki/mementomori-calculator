@@ -21,6 +21,10 @@ for (const width of [1440, 390]) {
 
     const chart = page.getByRole('region', { name: '每日道具产出' })
     await expect(chart.getByRole('listitem')).toHaveCount(6)
+    const summaryBox = await chart.boundingBox()
+    const returnsBox = await page.locator('.fountain-returns').boundingBox()
+    expect(returnsBox.x).toBeCloseTo(summaryBox.x, 0)
+    expect(returnsBox.y - (summaryBox.y + summaryBox.height)).toBeCloseTo(12, 0)
     const icon = chart.locator('img').first()
     await expect(icon).toHaveJSProperty('complete', true)
     expect(await icon.evaluate((img) => img.naturalWidth)).toBeGreaterThan(0)
