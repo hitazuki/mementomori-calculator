@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  adviseFountainBoard, calculateFountain, fountainOutcomes, isFountainValue, valueFountainTotals,
+  adviseFountainBoard, calculateFountain, fountainBoardPolicy, fountainOutcomes, isFountainValue, valueFountainTotals,
   FOUNTAIN_DEFAULT_VALUES, FOUNTAIN_REFRESH_COST, FOUNTAIN_STRATEGIES, FOUNTAIN_ZERO_VALUES,
 } from '../src/engine/fountainCalc.js'
 
@@ -68,5 +68,51 @@ test('invalid item values are rejected, including blank and non-finite inputs', 
   for (const value of ['', -1, NaN, Infinity]) {
     assert.equal(isFountainValue(value), false)
     assert.throws(() => calculateFountain({ values: { ...FOUNTAIN_DEFAULT_VALUES, rune4: value } }), RangeError)
+  }
+})
+
+test('a zero refresh limit dispatches all quests and positive limits must be whole numbers in range', () => {
+  const values = FOUNTAIN_DEFAULT_VALUES
+  const result = calculateFountain({ values, maxRefreshes: 0 })
+  assert.deepEqual(Object.keys(result.strategies), ['dispatch'])
+  near(valueFountainTotals(result.strategies.dispatch[8], values), 140.48)
+  assert.equal(result.strategies.dispatch[8].cost, 0)
+  for (const maxRefreshes of [-1, 1.5, 31, '15']) {
+    assert.throws(() => calculateFountain({ values, maxRefreshes }), RangeError)
+  }
+})
+
+test('finite DP anticipates the last refresh while the cutoff keeps the unlimited decision', () => {
+  const values = FOUNTAIN_DEFAULT_VALUES
+  const result = calculateFountain({ values, maxRefreshes: 1 })
+  for (let size = 1; size <= 10; size++) {
+    assert.deepEqual(result.strategies.finite[size], result.strategies.greedy[size])
+    for (const rows of Object.values(result.strategies)) {
+      assert.ok(rows[size].refreshes <= 1 + 1e-9)
+    }
+  }
+  const outcomes = fountainOutcomes()
+  const board = ['SSR-gold', 'SSR-rune4'].map((id) => outcomes.find((outcome) => outcome.id === id))
+  const finite = fountainBoardPolicy(result, 'finite', 1)
+  const truncated = fountainBoardPolicy(result, 'truncated', 1)
+  const exhausted = fountainBoardPolicy(result, 'truncated', 0)
+  assert.deepEqual(adviseFountainBoard(board, values, finite.thresholds).refreshIndexes, [])
+  assert.deepEqual(adviseFountainBoard(board, values, exhausted.thresholds).refreshIndexes, [])
+  const advice = adviseFountainBoard(board, values, truncated.thresholds, truncated.continuation)
+  assert.deepEqual(advice.refreshIndexes, [0, 1])
+  near(advice.gain, -4.88)
+})
+
+test('both dynamic policies are evaluated with the same 15-refresh budget', () => {
+  const values = FOUNTAIN_DEFAULT_VALUES
+  const { strategies } = calculateFountain({ values, maxRefreshes: 15 })
+  near(valueFountainTotals(strategies.truncated[8], values), 331.65838974)
+  near(valueFountainTotals(strategies.finite[8], values), 331.68500100)
+  for (let size = 1; size <= 10; size++) {
+    const optimal = valueFountainTotals(strategies.finite[size], values)
+    for (const rows of Object.values(strategies)) {
+      assert.ok(optimal >= valueFountainTotals(rows[size], values) - 1e-7)
+      assert.ok(rows[size].refreshes <= 15 + 1e-9)
+    }
   }
 })

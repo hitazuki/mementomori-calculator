@@ -1,6 +1,17 @@
 export const FOUNTAIN_REFRESH_COST = 20
 export const FOUNTAIN_MAX_SLOTS = 10
+export const FOUNTAIN_MAX_REFRESHES = 30
 export const FOUNTAIN_STRATEGIES = ['dispatch', 'greedy', 'lookahead', 'optimal']
+const budgetStrategies = ['dispatch', 'greedy', 'lookahead', 'truncated', 'finite']
+
+export function fountainStrategies(maxRefreshes) {
+  if (maxRefreshes === 0) return ['dispatch']
+  return maxRefreshes === null ? FOUNTAIN_STRATEGIES : budgetStrategies
+}
+
+export function isFountainRefreshLimit(value) {
+  return Number.isInteger(value) && value >= 0 && value <= FOUNTAIN_MAX_REFRESHES
+}
 
 export const FOUNTAIN_REWARDS = ['diamonds', 'rune4', 'rune5', 'gold', 'orbs', 'shards']
 export const FOUNTAIN_VALUE_FIELDS = ['rune4', 'gold', 'orbs', 'shards']
@@ -118,19 +129,28 @@ function solveUnlimitedValue(probabilities, partialValues, initialValue) {
 
 const emptyStats = () => new Float64Array(FOUNTAIN_REWARDS.length + 1)
 
-function addBoardStats(accumulator, rows, outcomes, board, probability, count) {
-  if (count > 0) accumulator.totals[FOUNTAIN_REWARDS.length] += probability
-  if (count === board.length) return
+function createTransition(size) {
+  return { totals: emptyStats(), choices: new Float64Array(size + 1) }
+}
 
-  accumulator.nonLoopWeight += probability
-  const previous = rows[count]
-  for (let i = 0; i < previous.length; i++) {
-    accumulator.totals[i] += probability * previous[i]
-  }
+function addBoardStats({ totals, choices }, outcomes, board, probability, count) {
+  choices[count] += probability
+  if (count > 0) totals[FOUNTAIN_REWARDS.length] += probability
   for (let i = count; i < board.length; i++) {
     const outcome = outcomes[board[i]]
-    accumulator.totals[outcome.rewardIndex] += probability * outcome.quantity
+    totals[outcome.rewardIndex] += probability * outcome.quantity
   }
+}
+
+function applyTransition({ totals, choices }, rows, unlimited = false) {
+  const expected = totals.slice()
+  let nonLoopWeight = 0
+  for (let size = 0; size < (unlimited ? choices.length - 1 : choices.length); size++) {
+    const probability = choices[size]
+    nonLoopWeight += probability
+    for (let i = 0; i < expected.length; i++) expected[i] += probability * rows[size][i]
+  }
+  return unlimited ? expected.map((value) => value / nonLoopWeight) : expected
 }
 
 function formatStats(row) {
@@ -140,9 +160,12 @@ function formatStats(row) {
   return { ...rewards, refreshes, cost, netDiamonds: rewards.diamonds - cost }
 }
 
-export function calculateFountain({ values, doubled = false }) {
+export function calculateFountain({ values, doubled = false, maxRefreshes = null }) {
   if (!FOUNTAIN_VALUE_FIELDS.every((field) => isFountainValue(values?.[field]))) {
     throw new RangeError('Invalid Fountain of Prayers valuation')
+  }
+  if (maxRefreshes !== null && !isFountainRefreshLimit(maxRefreshes)) {
+    throw new RangeError('Invalid Fountain of Prayers refresh limit')
   }
   const prices = unitValues(values)
   const outcomes = fountainOutcomes(doubled).map((outcome) => ({
@@ -162,7 +185,14 @@ export function calculateFountain({ values, doubled = false }) {
   )
   const thresholds = { dispatch: [0], greedy, lookahead: [0], optimal: [0] }
   const policyIds = FOUNTAIN_STRATEGIES.slice(1)
-  const rows = Object.fromEntries(FOUNTAIN_STRATEGIES.map((id) => [id, [emptyStats()]]))
+  const dispatchRows = Array.from({ length: FOUNTAIN_MAX_SLOTS + 1 }, (_, size) =>
+    averageRewards.map((value) => value * size),
+  )
+  if (maxRefreshes === 0) {
+    return { singleSlotValue, thresholds: { dispatch: [0] }, strategies: { dispatch: dispatchRows.map(formatStats) } }
+  }
+  const rows = Object.fromEntries(policyIds.map((id) => [id, [emptyStats()]]))
+  const transitions = Object.fromEntries(policyIds.map((id) => [id, [createTransition(0)]]))
 
   for (let size = 1; size <= FOUNTAIN_MAX_SLOTS; size++) {
     const combinations = boardCount(outcomes.length, size)
@@ -171,13 +201,13 @@ export function calculateFountain({ values, doubled = false }) {
     let index = 0
     let partialMean = 0
     let oneRefreshMean = 0
-    const accumulators = policyIds.map(() => ({ totals: emptyStats(), nonLoopWeight: 0 }))
+    const accumulators = policyIds.map(() => createTransition(size))
 
     enumerateBoards(outcomes, size, (board, prefix, probability) => {
       const total = prefix[size]
       const greedyChoice = bestRefresh(prefix, greedy)
       oneRefreshMean += probability * (total + greedyChoice.gain)
-      addBoardStats(accumulators[0], rows.greedy, outcomes, board, probability, greedyChoice.count)
+      addBoardStats(accumulators[0], outcomes, board, probability, greedyChoice.count)
       const partialValue = total + bestRefresh(prefix, thresholds.optimal, size - 1).gain
       probabilities[index] = probability
       partialValues[index] = partialValue
@@ -191,24 +221,74 @@ export function calculateFountain({ values, doubled = false }) {
       for (let i = 1; i < policyIds.length; i++) {
         const id = policyIds[i]
         const { count } = bestRefresh(prefix, thresholds[id])
-        addBoardStats(accumulators[i], rows[id], outcomes, board, probability, count)
+        addBoardStats(accumulators[i], outcomes, board, probability, count)
       }
     })
 
-    rows.dispatch.push(averageRewards.map((value) => value * size))
     for (let i = 0; i < policyIds.length; i++) {
-      const { totals, nonLoopWeight } = accumulators[i]
-      rows[policyIds[i]].push(totals.map((value) => value / nonLoopWeight))
+      const id = policyIds[i]
+      transitions[id].push(accumulators[i])
+      if (maxRefreshes === null) rows[id].push(applyTransition(accumulators[i], rows[id], true))
     }
+  }
+  if (maxRefreshes !== null) {
+    return { singleSlotValue, ...calculateBudget(outcomes, values, maxRefreshes, dispatchRows, thresholds, transitions) }
   }
   return {
     singleSlotValue,
     thresholds,
-    strategies: Object.fromEntries(FOUNTAIN_STRATEGIES.map((id) => [id, rows[id].map(formatStats)])),
+    strategies: formatStrategies({ dispatch: dispatchRows, ...rows }),
   }
 }
 
-export function adviseFountainBoard(board, values, thresholds) {
+function formatStrategies(rows) {
+  return Object.fromEntries(Object.entries(rows).map(([id, stats]) => [id, stats.map(formatStats)]))
+}
+
+function calculateBudget(outcomes, values, maxRefreshes, dispatchRows, unlimitedThresholds, transitions) {
+  const fixedPolicies = { greedy: transitions.greedy, lookahead: transitions.lookahead, truncated: transitions.optimal }
+  const ids = [...Object.keys(fixedPolicies), 'finite']
+  const thresholds = { dispatch: [0], greedy: unlimitedThresholds.greedy, lookahead: unlimitedThresholds.lookahead, truncated: unlimitedThresholds.optimal }
+  const budgetThresholds = Object.fromEntries(ids.map((id) => [id, [[0]]]))
+  let rows = Object.fromEntries(ids.map((id) => [id, dispatchRows]))
+
+  for (let remaining = 1; remaining <= maxRefreshes; remaining++) {
+    for (const id of ids) {
+      const continuation = rows[id].map((stats, size) =>
+        size === 0 ? 0 : valueFountainTotals(formatStats(stats), values) - FOUNTAIN_REFRESH_COST,
+      )
+      budgetThresholds[id].push(continuation)
+    }
+
+    const finiteThresholds = budgetThresholds.finite[remaining]
+    const nextFinite = [emptyStats()]
+    for (let size = 1; size <= FOUNTAIN_MAX_SLOTS; size++) {
+      const transition = createTransition(size)
+      enumerateBoards(outcomes, size, (board, prefix, probability) => {
+        const { count } = bestRefresh(prefix, finiteThresholds)
+        addBoardStats(transition, outcomes, board, probability, count)
+      })
+      nextFinite.push(applyTransition(transition, rows.finite))
+    }
+    rows = Object.fromEntries(Object.entries(fixedPolicies).map(([id, policy]) => [
+      id, policy.map((transition) => applyTransition(transition, rows[id])),
+    ]))
+    // Use the previous budget's rows for every transition, including rerolling every slot.
+    rows.finite = nextFinite
+  }
+  return { thresholds, budgetThresholds, strategies: formatStrategies({ dispatch: dispatchRows, ...rows }) }
+}
+
+export function fountainBoardPolicy(result, strategy, remaining = null) {
+  if (remaining === 0 || strategy === 'dispatch') return { thresholds: [0] }
+  const continuation = result.budgetThresholds?.[strategy]?.[remaining]
+  return {
+    thresholds: strategy === 'finite' ? continuation : result.thresholds[strategy],
+    continuation,
+  }
+}
+
+export function adviseFountainBoard(board, values, thresholds, continuation = thresholds) {
   const prices = unitValues(values)
   const sorted = board.map((outcome, index) => ({
     ...outcome,
@@ -218,5 +298,8 @@ export function adviseFountainBoard(board, values, thresholds) {
   const prefix = [0]
   for (const slot of sorted) prefix.push(prefix.at(-1) + slot.value)
   const { count, gain } = bestRefresh(prefix, thresholds, Math.min(board.length, thresholds.length - 1))
-  return { refreshIndexes: sorted.slice(0, count).map((slot) => slot.index), gain }
+  return {
+    refreshIndexes: sorted.slice(0, count).map((slot) => slot.index),
+    gain: count > 0 && continuation !== thresholds ? continuation[count] - prefix[count] : gain,
+  }
 }

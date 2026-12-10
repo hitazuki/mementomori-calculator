@@ -18,14 +18,29 @@
           <label>
             <span>{{ t('fountainStrategy') }}</span>
             <select v-model="strategy" class="form-select">
-              <option v-for="id in FOUNTAIN_STRATEGIES" :key="id" :value="id">{{ translatePart(id) }}</option>
+              <option v-for="id in availableStrategies" :key="id" :value="id">{{ translatePart(id) }}</option>
             </select>
+          </label>
+          <label>
+            <span>{{ t('fountainRefreshLimit') }}</span>
+            <input
+              v-model.number="refreshLimit"
+              class="form-input"
+              type="number"
+              min="0"
+              :max="FOUNTAIN_MAX_REFRESHES"
+              step="1"
+              :placeholder="t('fountainUnlimited')"
+              :aria-invalid="!validLimit"
+              aria-describedby="fountain-limit-help"
+            >
           </label>
           <label class="fountain-check">
             <input v-model="doubled" type="checkbox">
             <span>{{ t('fountainDouble') }}</span>
           </label>
         </div>
+        <p id="fountain-limit-help" class="fountain-note">{{ t('fountainRefreshLimitHint') }}</p>
 
         <div class="fountain-valuation-heading">
           <h2 class="card-title">{{ t('fountainValuation') }}</h2>
@@ -80,7 +95,7 @@
           <span class="fountain-profile-tag">{{ profileLabel(activeId) }} · {{ translatePart(strategy) }}</span>
         </div>
         <p v-if="status !== 'ready'" class="fountain-note" role="status">
-          {{ translatePart(status) }}
+          {{ status === 'invalidLimit' ? t('fountainInvalidLimit', { max: FOUNTAIN_MAX_REFRESHES }) : translatePart(status) }}
           <button v-if="status === 'failed'" class="btn btn-ghost btn-sm" type="button" @click="recalculate">
             {{ t('fountainRetry') }}
           </button>
@@ -129,11 +144,17 @@
       <section class="card fountain-section" :aria-label="t('fountainReturns')">
         <h2 class="card-title">{{ t('fountainReturns') }}</h2>
         <p class="fountain-note">{{ t('fountainStrategyNote', { profile: profileLabel(activeId) }) }}</p>
+        <template v-if="maxRefreshes > 0">
+          <p class="fountain-note">{{ t('fountainBudgetNote', { count: maxRefreshes }) }}</p>
+          <p class="fountain-budget-delta">
+            {{ t('fountainBudgetDifference', { value: quantity.format(budgetDifference) }) }}
+          </p>
+        </template>
         <div class="fountain-scroll" tabindex="0" role="region" :aria-label="t('fountainReturns')">
           <table class="data-table fountain-table">
             <thead><tr>
               <th scope="col">{{ t('fountainMetric') }}</th>
-              <th v-for="id in FOUNTAIN_STRATEGIES" :key="id" scope="col" :class="{ 'fountain-selected': id === strategy }">
+              <th v-for="id in availableStrategies" :key="id" scope="col" :class="{ 'fountain-selected': id === strategy }">
                 <button type="button" class="fountain-column-button" :aria-pressed="id === strategy" @click="strategy = id">
                   {{ translatePart(id) }}
                 </button>
@@ -142,7 +163,7 @@
             <tbody>
               <tr v-for="metric in strategyMetrics" :key="metric">
                 <th scope="row">{{ metricLabel(metric) }}</th>
-                <td v-for="id in FOUNTAIN_STRATEGIES" :key="id" :class="{ 'fountain-selected': id === strategy }">
+                <td v-for="id in availableStrategies" :key="id" :class="{ 'fountain-selected': id === strategy }">
                   {{ number(strategyRows[id][metric], metric) }}
                 </td>
               </tr>
@@ -191,6 +212,12 @@
             <option v-for="size in FOUNTAIN_MAX_SLOTS" :key="size" :value="size">{{ size }}</option>
           </select>
         </label>
+        <label v-if="validLimit && maxRefreshes !== null">
+          <span>{{ t('fountainRefreshesRemaining') }}</span>
+          <select v-model.number="remainingRefreshes" class="form-select">
+            <option v-for="size in maxRefreshes + 1" :key="size" :value="size - 1">{{ size - 1 }}</option>
+          </select>
+        </label>
         <label v-for="slot in boardSlots" :key="slot">
           <span>
             {{ t('fountainSlot', { slot }) }}
@@ -207,16 +234,20 @@
         </label>
       </div>
       <p v-if="advice" class="fountain-note" aria-live="polite">
-        {{ advice.refreshIndexes.length ? t('fountainBoardGain', { value: number(advice.gain) }) : t('fountainSendAll') }}
+        {{
+          advice.refreshIndexes.length
+            ? t(advice.gain >= 0 ? 'fountainBoardGain' : 'fountainBoardLoss', { value: number(Math.abs(advice.gain)) })
+            : t('fountainSendAll')
+        }}
       </p>
       <details v-if="result" class="fountain-details">
         <summary>{{ t('fountainThresholds') }}</summary>
         <p class="fountain-note">{{ t('fountainThresholdNote') }}</p>
-        <p v-if="strategy === 'dispatch'" class="fountain-note">{{ t('fountainSendAll') }}</p>
+        <p v-if="boardPolicy.thresholds.length === 1" class="fountain-note">{{ t('fountainSendAll') }}</p>
         <dl v-else class="fountain-thresholds">
           <div v-for="size in FOUNTAIN_MAX_SLOTS" :key="size">
             <dt>{{ t('fountainSlotCount', { count: size }) }}</dt>
-            <dd>{{ number(activeResult.thresholds[strategy][size]) }}</dd>
+            <dd>{{ number(boardPolicy.thresholds[size]) }}</dd>
           </div>
         </dl>
       </details>
@@ -261,9 +292,10 @@
 import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-  adviseFountainBoard, fountainOutcomes, isFountainValue, valueFountainTotals,
-  FOUNTAIN_DEFAULT_VALUES, FOUNTAIN_MAX_SLOTS, FOUNTAIN_MAX_VALUE, FOUNTAIN_REFRESH_COST,
-  FOUNTAIN_REWARDS, FOUNTAIN_STRATEGIES, FOUNTAIN_VALUE_FIELDS, FOUNTAIN_ZERO_VALUES,
+  adviseFountainBoard, fountainBoardPolicy, fountainOutcomes, fountainStrategies,
+  isFountainRefreshLimit, isFountainValue, valueFountainTotals,
+  FOUNTAIN_DEFAULT_VALUES, FOUNTAIN_MAX_REFRESHES, FOUNTAIN_MAX_SLOTS, FOUNTAIN_MAX_VALUE,
+  FOUNTAIN_REFRESH_COST, FOUNTAIN_REWARDS, FOUNTAIN_VALUE_FIELDS, FOUNTAIN_ZERO_VALUES,
 } from '../engine/fountainCalc.js'
 import { readStorage, writeStorage } from '../utils/storage.js'
 
@@ -292,7 +324,18 @@ const [profileA, profileB] = profiles
 const activeId = ref('a')
 const activeValues = computed(() => activeId.value === 'a' ? profileA.values : profileB.values)
 const dailySlots = ref(8)
-const strategy = ref('optimal')
+const refreshLimit = ref('')
+const maxRefreshes = computed(() => refreshLimit.value === '' ? null : refreshLimit.value)
+const validLimit = computed(() => maxRefreshes.value === null || isFountainRefreshLimit(maxRefreshes.value))
+const availableStrategies = computed(() => fountainStrategies(validLimit.value ? maxRefreshes.value : null))
+const selectedStrategy = ref('optimal')
+const strategy = computed({
+  get: () => availableStrategies.value.includes(selectedStrategy.value)
+    ? selectedStrategy.value
+    : availableStrategies.value.at(-1),
+  set: (value) => { selectedStrategy.value = value },
+})
+const remainingRefreshes = ref(null)
 const doubled = ref(false)
 const settlement = ref('a')
 const boardSlots = ref(2)
@@ -300,6 +343,9 @@ const board = reactive(Array(FOUNTAIN_MAX_SLOTS).fill(''))
 const outcomes = computed(() => fountainOutcomes(doubled.value))
 const result = shallowRef(null)
 const activeResult = computed(() => result.value?.[activeId.value])
+const boardPolicy = computed(() => activeResult.value
+  ? fountainBoardPolicy(activeResult.value, strategy.value, remainingRefreshes.value)
+  : null)
 const status = ref('loading')
 const metrics = ['netValue', 'netDiamonds', 'refreshes', 'cost', 'diamonds', 'rune4', 'rune5', 'gold', 'orbs', 'shards']
 const strategyMetrics = ['netValue', 'dispatchDelta', ...metrics.slice(1)]
@@ -316,6 +362,10 @@ function clearPending() {
 function recalculate() {
   clearPending()
   result.value = null
+  if (!validLimit.value) {
+    status.value = 'invalidLimit'
+    return
+  }
   if (!profiles.every(({ values }) => valid(values))) {
     status.value = 'invalid'
     return
@@ -325,6 +375,7 @@ function recalculate() {
   const valuesA = { ...profileA.values }
   const valuesB = { ...profileB.values }
   const activity = doubled.value
+  const limit = maxRefreshes.value
   writeStorage(storageKey, JSON.stringify({ a: valuesA, b: valuesB }))
   timer = setTimeout(() => {
     function failed() {
@@ -347,14 +398,17 @@ function recalculate() {
       }
       worker.onerror = failed
       worker.onmessageerror = failed
-      worker.postMessage({ id, doubled: activity, valuesA, valuesB })
+      worker.postMessage({ id, doubled: activity, valuesA, valuesB, maxRefreshes: limit })
     } catch {
       failed()
     }
   }, 180)
 }
 
-watch([profiles, doubled], recalculate, { immediate: true })
+watch(maxRefreshes, (limit) => {
+  if (validLimit.value) remainingRefreshes.value = limit
+})
+watch([profiles, doubled, maxRefreshes], recalculate, { immediate: true })
 onScopeDispose(clearPending)
 
 function applyValues(target, values) {
@@ -365,7 +419,7 @@ const strategyRows = computed(() => {
   if (!activeResult.value) return null
   const { strategies } = activeResult.value
   const baseline = valueFountainTotals(strategies.dispatch[dailySlots.value], activeValues.value)
-  return Object.fromEntries(FOUNTAIN_STRATEGIES.map((id) => {
+  return Object.fromEntries(availableStrategies.value.map((id) => {
     const totals = strategies[id][dailySlots.value]
     const netValue = valueFountainTotals(totals, activeValues.value)
     return [id, { ...totals, netValue, dispatchDelta: netValue - baseline }]
@@ -381,11 +435,14 @@ const comparison = computed(() => {
   }))
 })
 
+const budgetDifference = computed(() => Math.max(0, strategyRows.value.finite.netValue - strategyRows.value.truncated.netValue))
+
 const advice = computed(() => {
-  if (!result.value) return null
+  if (!boardPolicy.value) return null
   const selected = board.slice(0, boardSlots.value).map((id) => outcomes.value.find((outcome) => outcome.id === id))
   if (selected.some((outcome) => !outcome)) return null
-  return adviseFountainBoard(selected, activeValues.value, activeResult.value.thresholds[strategy.value])
+  const { thresholds, continuation } = boardPolicy.value
+  return adviseFountainBoard(selected, activeValues.value, thresholds, continuation)
 })
 
 const decimal = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2, minimumFractionDigits: 2 }))
@@ -462,6 +519,12 @@ function rewardQuantity(outcome) {
   font-size: var(--fs-xs);
 }
 
+.fountain-budget-delta {
+  margin: 0;
+  color: var(--gold);
+  font-size: var(--fs-sm);
+}
+
 .fountain-fields {
   display: grid;
   gap: 8px 10px;
@@ -489,8 +552,9 @@ function rewardQuantity(outcome) {
 .fountain-fields .fountain-check {
   display: flex;
   align-items: center;
+  align-self: end;
   gap: 8px;
-  grid-column: 1 / -1;
+  min-height: var(--control-h);
 }
 
 .fountain-field {

@@ -55,3 +55,35 @@ for (const width of [1440, 390]) {
     expect(errors).toEqual([])
   })
 }
+
+test('Fountain compares cutoff and finite policies, including the final refresh', async ({ page }) => {
+  await page.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort())
+  await page.goto('./#fountain', { waitUntil: 'domcontentloaded' })
+  const limit = page.getByRole('spinbutton', { name: '每日最大刷新次数' })
+  const strategy = page.getByRole('combobox', { name: '派遣策略' })
+  const returns = page.getByRole('region', { name: '每日策略收益' }).getByRole('table')
+
+  await limit.fill('15')
+  await expect(strategy).toHaveValue('finite')
+  await expect(returns.getByRole('cell', { name: '331.66', exact: true })).toBeVisible({ timeout: 20000 })
+  await expect(returns.getByRole('cell', { name: '331.69', exact: true })).toBeVisible()
+
+  const board = page.getByRole('region', { name: '当前任务盘面' })
+  const remaining = board.getByRole('combobox', { name: '剩余可刷新次数' })
+  await expect(remaining).toHaveValue('15')
+  await remaining.selectOption('1')
+  await board.getByRole('combobox', { name: /^第 1 格/ }).selectOption('SSR-gold')
+  await board.getByRole('combobox', { name: /^第 2 格/ }).selectOption('SSR-rune4')
+  await expect(board.getByText('建议直接派遣所有任务。').first()).toBeVisible()
+  await strategy.selectOption('truncated')
+  await expect(board.getByText('按当前策略执行这次刷新，预计少拿 4.88 钻等价。')).toBeVisible()
+  await remaining.selectOption('0')
+  await expect(board.getByText('建议直接派遣所有任务。').first()).toBeVisible()
+
+  await limit.fill('0')
+  await expect(strategy).toHaveValue('dispatch')
+  await expect(returns.getByRole('cell', { name: '140.48', exact: true })).toBeVisible()
+  await limit.fill('')
+  await expect(strategy).toHaveValue('optimal')
+  await expect(returns.getByRole('cell', { name: '331.82', exact: true })).toBeVisible({ timeout: 20000 })
+})
