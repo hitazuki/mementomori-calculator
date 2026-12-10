@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {
-  adviseFountainBoard, calculateFountain, fountainBoardPolicy, fountainOutcomes, isFountainValue, valueFountainTotals,
-  FOUNTAIN_DEFAULT_VALUES, FOUNTAIN_REFRESH_COST, FOUNTAIN_STRATEGIES, FOUNTAIN_ZERO_VALUES,
+  adviseFountainBoard, calculateFountain, convertFountainHourlyGold, fountainBoardPolicy,
+  fountainOutcomes, isFountainValue, valueFountainTotals,
+  FOUNTAIN_DEFAULT_VALUES, FOUNTAIN_GOLD_UNIT, FOUNTAIN_REFRESH_COST, FOUNTAIN_STRATEGIES, FOUNTAIN_ZERO_VALUES,
 } from '../src/engine/fountainCalc.js'
 
 function near(actual, expected, tolerance = 1e-7) {
@@ -48,6 +49,22 @@ test('regular 8-slot results match the calibrated model and retain actual reward
   assert.deepEqual(adviseFountainBoard(board, FOUNTAIN_DEFAULT_VALUES, a.thresholds.greedy).refreshIndexes, [])
   assert.deepEqual(adviseFountainBoard(board, FOUNTAIN_DEFAULT_VALUES, a.thresholds.optimal).refreshIndexes, [0, 1])
   assert.deepEqual(adviseFountainBoard(board, FOUNTAIN_DEFAULT_VALUES, a.thresholds.dispatch), { refreshIndexes: [], gain: 0 })
+})
+
+test('gold uses sample quantities and is valued per million, including migrated hourly estimates', () => {
+  const gold = fountainOutcomes().filter((outcome) => outcome.reward === 'gold')
+  assert.deepEqual(gold.map(({ quantity }) => quantity), [
+    183_431_880 / 197, 20_349_600 / 17, 5_916_000 / 4,
+  ])
+  const expected = gold.reduce((total, outcome) => total + outcome.quantity * outcome.probability, 0)
+  const values = { ...FOUNTAIN_ZERO_VALUES, gold: 10 }
+  const result = calculateFountain({ values, maxRefreshes: 0 })
+  near(result.strategies.dispatch[8].gold, 8 * expected)
+  near(result.singleSlotValue, 13 + 10 * expected / FOUNTAIN_GOLD_UNIT)
+  const migrated = convertFountainHourlyGold(2)
+  near(migrated * expected / FOUNTAIN_GOLD_UNIT, 2 * (0.18 * 6 + 0.016 * 8 + 0.004 * 10))
+  const thresholds = [0, 10]
+  near(adviseFountainBoard([gold[0]], values, thresholds).gain, 10 - 10 * gold[0].quantity / FOUNTAIN_GOLD_UNIT)
 })
 
 test('double rewards and custom valuations keep strategy totals consistent for all board sizes', () => {

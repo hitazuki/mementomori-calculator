@@ -40,6 +40,8 @@ for (const width of [1440, 390]) {
     await page.getByText('固定概率', { exact: true }).first().click()
     const probability = page.getByRole('region', { name: '固定概率' }).getByRole('table')
     await expect(probability.getByRole('rowheader', { name: '钻石 ×120' })).toBeVisible()
+    await expect(probability.getByRole('rowheader', { name: /^金币\s*（1\.862 百万）$/ })).toBeVisible()
+    await expect(chart.getByRole('listitem').filter({ hasText: '金币（百万）' })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
 
     const rune = page.getByRole('group', { name: '估值 A' }).getByRole('spinbutton', { name: '未鉴定符石Lv4' })
@@ -86,4 +88,23 @@ test('Fountain compares cutoff and finite policies, including the final refresh'
   await limit.fill('')
   await expect(strategy).toHaveValue('optimal')
   await expect(returns.getByRole('cell', { name: '331.82', exact: true })).toBeVisible({ timeout: 20000 })
+})
+
+test('Fountain migrates saved hourly gold values to a per-million price once', async ({ page }) => {
+  await page.route(/https:\/\/fonts\.(googleapis|gstatic)\.com\//, (route) => route.abort())
+  await page.addInitScript(() => {
+    localStorage.setItem('mmt-calc-fountain-valuations-v1', JSON.stringify({
+      a: { rune4: 23, gold: 2, orbs: 0, shards: 0 },
+      b: { rune4: 0, gold: 0, orbs: 0, shards: 0 },
+    }))
+  })
+  await page.goto('./#fountain', { waitUntil: 'domcontentloaded' })
+  const profile = page.getByRole('group', { name: '估值 A', exact: true })
+  const gold = profile.getByRole('spinbutton', { name: '金币（百万）' })
+  await expect(gold).toBeVisible()
+  const price = await gold.inputValue()
+  expect(Number(price)).toBeCloseTo(13, 0)
+  await expect(profile.getByRole('spinbutton', { name: '未鉴定符石Lv4' })).toHaveValue('23')
+  await page.reload({ waitUntil: 'domcontentloaded' })
+  await expect(gold).toHaveValue(price)
 })

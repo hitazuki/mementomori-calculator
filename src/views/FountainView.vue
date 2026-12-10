@@ -60,7 +60,7 @@
             <label v-for="field in FOUNTAIN_VALUE_FIELDS" :key="field">
               <span class="fountain-item">
                 <img :src="rewardIcon(field)" alt="" width="22" height="22">
-                {{ rewardLabel(field) }}
+                {{ metricLabel(field) }}
               </span>
               <input
                 v-model.number="activeValues[field]"
@@ -257,6 +257,7 @@
       <summary class="card-title">{{ t('fountainProbability') }}</summary>
       <div class="fountain-probability-body">
         <p class="fountain-note">{{ t('fountainModel') }}</p>
+        <p class="fountain-note">{{ t('fountainGoldSample') }}</p>
         <p class="fountain-note">{{ t('fountainAssumptions', { cost: FOUNTAIN_REFRESH_COST }) }}</p>
         <div class="fountain-scroll" tabindex="0" role="region" :aria-label="t('fountainProbability')">
           <table class="data-table fountain-table">
@@ -292,31 +293,35 @@
 import { computed, onScopeDispose, reactive, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import {
-  adviseFountainBoard, fountainBoardPolicy, fountainOutcomes, fountainStrategies,
+  adviseFountainBoard, convertFountainHourlyGold, fountainBoardPolicy, fountainOutcomes, fountainStrategies,
   isFountainRefreshLimit, isFountainValue, valueFountainTotals,
-  FOUNTAIN_DEFAULT_VALUES, FOUNTAIN_MAX_REFRESHES, FOUNTAIN_MAX_SLOTS, FOUNTAIN_MAX_VALUE,
+  FOUNTAIN_DEFAULT_VALUES, FOUNTAIN_GOLD_UNIT, FOUNTAIN_MAX_REFRESHES, FOUNTAIN_MAX_SLOTS, FOUNTAIN_MAX_VALUE,
   FOUNTAIN_REFRESH_COST, FOUNTAIN_REWARDS, FOUNTAIN_VALUE_FIELDS, FOUNTAIN_ZERO_VALUES,
 } from '../engine/fountainCalc.js'
 import { readStorage, writeStorage } from '../utils/storage.js'
 
 const { t, locale } = useI18n()
-const storageKey = 'mmt-calc-fountain-valuations-v1'
+const storageKey = 'mmt-calc-fountain-valuations-v2'
 
 function valid(values) {
   return FOUNTAIN_VALUE_FIELDS.every((field) => isFountainValue(values?.[field]))
 }
 
 function loadProfiles() {
+  const stored = readStorage(storageKey)
   let saved
   try {
-    saved = JSON.parse(readStorage(storageKey))
+    saved = JSON.parse(stored ?? readStorage('mmt-calc-fountain-valuations-v1'))
   } catch {
     // A corrupt or unavailable preference falls back to the original values.
   }
-  return [
-    { id: 'a', values: { ...(valid(saved?.a) ? saved.a : FOUNTAIN_DEFAULT_VALUES) } },
-    { id: 'b', values: { ...(valid(saved?.b) ? saved.b : FOUNTAIN_ZERO_VALUES) } },
-  ]
+  return ['a', 'b'].map((id) => {
+    const savedValues = saved?.[id]
+    const fallback = id === 'a' ? FOUNTAIN_DEFAULT_VALUES : FOUNTAIN_ZERO_VALUES
+    const values = { ...(valid(savedValues) ? savedValues : fallback) }
+    if (stored === null) values.gold = convertFountainHourlyGold(values.gold)
+    return { id, values }
+  })
 }
 
 const profiles = reactive(loadProfiles())
@@ -462,7 +467,8 @@ function barWidth(reward, id) {
 
 function number(value, metric, signed = false) {
   const formatter = FOUNTAIN_REWARDS.includes(metric) && metric !== 'diamonds' ? quantity.value : decimal.value
-  const rounded = Number(value.toFixed(formatter.resolvedOptions().maximumFractionDigits))
+  const displayValue = metric === 'gold' ? value / FOUNTAIN_GOLD_UNIT : value
+  const rounded = Number(displayValue.toFixed(formatter.resolvedOptions().maximumFractionDigits))
   return (signed && rounded > 0 ? '+' : '') + formatter.format(rounded === 0 ? 0 : rounded)
 }
 
@@ -479,12 +485,15 @@ function rewardLabel(reward) {
 }
 
 function metricLabel(metric) {
-  if (metric === 'gold') return t('fountainGoldHours')
+  if (metric === 'gold') return t('fountainGoldMillions')
   return FOUNTAIN_REWARDS.includes(metric) ? rewardLabel(metric) : translatePart(metric)
 }
 
 function rewardQuantity(outcome) {
-  return t(outcome.reward === 'gold' ? 'fountainHours' : 'fountainAmount', { count: outcome.quantity })
+  if (outcome.reward === 'gold') {
+    return t('fountainGoldAmount', { count: number(outcome.quantity, 'gold') })
+  }
+  return t('fountainAmount', { count: outcome.quantity })
 }
 </script>
 

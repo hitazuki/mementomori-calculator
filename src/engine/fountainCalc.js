@@ -18,11 +18,12 @@ export const FOUNTAIN_VALUE_FIELDS = ['rune4', 'gold', 'orbs', 'shards']
 export const FOUNTAIN_DEFAULT_VALUES = Object.freeze({ rune4: 20, gold: 0, orbs: 0, shards: 0 })
 export const FOUNTAIN_ZERO_VALUES = Object.freeze({ ...FOUNTAIN_DEFAULT_VALUES, rune4: 0 })
 export const FOUNTAIN_MAX_VALUE = 1_000_000_000
+export const FOUNTAIN_GOLD_UNIT = 1_000_000
 
 const ranks = [
-  { rarity: 'SSR', weight: 90, quantities: [60, 1, 6, 150, 15], rune: 'rune4' },
-  { rarity: 'UR', weight: 8, quantities: [100, 1, 8, 500, 25], rune: 'rune5' },
-  { rarity: 'LR', weight: 2, quantities: [150, 2, 10, 800, 40], rune: 'rune5' },
+  { rarity: 'SSR', weight: 90, quantities: [60, 1, 183_431_880 / 197, 150, 15], rune: 'rune4' },
+  { rarity: 'UR', weight: 8, quantities: [100, 1, 20_349_600 / 17, 500, 25], rune: 'rune5' },
+  { rarity: 'LR', weight: 2, quantities: [150, 2, 1_479_000, 800, 40], rune: 'rune5' },
 ]
 
 export function fountainOutcomes(doubled = false) {
@@ -42,9 +43,16 @@ export function isFountainValue(value) {
 }
 
 function unitValues(values) {
-  return { ...values, diamonds: 1, rune5: values.rune4 * 2 }
+  return { ...values, diamonds: 1, rune5: values.rune4 * 2, gold: values.gold / FOUNTAIN_GOLD_UNIT }
 }
 
+// Preserve the original expected valuation of a randomly drawn Gold reward.
+export function convertFountainHourlyGold(hourlyValue) {
+  const oldWeightedHours = 90 * 6 + 8 * 8 + 2 * 10
+  const weightedGold = ranks.reduce((total, rank) => total + rank.weight * rank.quantities[2], 0)
+  const converted = hourlyValue * oldWeightedHours * FOUNTAIN_GOLD_UNIT / weightedGold
+  return Math.min(FOUNTAIN_MAX_VALUE, Number(converted.toFixed(6)))
+}
 function compareSlots(a, b) {
   return a.value - b.value
     || ranks.findIndex(({ rarity }) => rarity === a.rarity) - ranks.findIndex(({ rarity }) => rarity === b.rarity)
