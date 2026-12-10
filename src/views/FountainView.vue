@@ -5,86 +5,130 @@
   </div>
 
   <div class="fountain-layout">
-    <section class="card fountain-section" :aria-label="t('fountainSettings')">
-      <h2 class="card-title">{{ t('fountainSettings') }}</h2>
-      <div class="fountain-fields">
-        <label>
-          <span>{{ t('fountainDailySlots') }}</span>
-          <select v-model.number="dailySlots" class="form-select">
-            <option v-for="size in [6, 7, 8, 9, 10]" :key="size" :value="size">{{ size }}</option>
-          </select>
-        </label>
-        <label>
-          <span>{{ t('fountainStrategy') }}</span>
-          <select v-model="strategy" class="form-select">
-            <option v-for="id in FOUNTAIN_STRATEGIES" :key="id" :value="id">{{ translatePart(id) }}</option>
-          </select>
-        </label>
-        <label class="fountain-check">
-          <input v-model="doubled" type="checkbox">
-          <span>{{ t('fountainDouble') }}</span>
-        </label>
-      </div>
-    </section>
+    <div class="fountain-overview">
+      <section class="card fountain-section fountain-controls" :aria-label="t('fountainSettings')">
+        <h2 class="card-title">{{ t('fountainSettings') }}</h2>
+        <div class="fountain-fields">
+          <label>
+            <span>{{ t('fountainDailySlots') }}</span>
+            <select v-model.number="dailySlots" class="form-select">
+              <option v-for="size in [6, 7, 8, 9, 10]" :key="size" :value="size">{{ size }}</option>
+            </select>
+          </label>
+          <label>
+            <span>{{ t('fountainStrategy') }}</span>
+            <select v-model="strategy" class="form-select">
+              <option v-for="id in FOUNTAIN_STRATEGIES" :key="id" :value="id">{{ translatePart(id) }}</option>
+            </select>
+          </label>
+          <label class="fountain-check">
+            <input v-model="doubled" type="checkbox">
+            <span>{{ t('fountainDouble') }}</span>
+          </label>
+        </div>
 
-    <section class="card fountain-section" :aria-label="t('fountainValuation')">
-      <h2 class="card-title">{{ t('fountainValuation') }}</h2>
-      <p class="fountain-note">{{ t('fountainValuationNote') }}</p>
-      <div class="fountain-profiles">
-        <fieldset v-for="profile in profiles" :key="profile.id">
-          <legend>{{ profileLabel(profile.id) }}</legend>
+        <div class="fountain-valuation-heading">
+          <h2 class="card-title">{{ t('fountainValuation') }}</h2>
+          <div class="fountain-switch" role="group" :aria-label="t('fountainValuation')">
+            <button
+              v-for="profile in profiles"
+              :key="profile.id"
+              type="button"
+              :aria-label="profileLabel(profile.id)"
+              :aria-pressed="activeId === profile.id"
+              @click="activeId = profile.id"
+            >{{ profile.id.toUpperCase() }}</button>
+          </div>
+        </div>
+        <fieldset class="fountain-editor" :aria-label="profileLabel(activeId)">
           <div class="fountain-fields">
             <label v-for="field in FOUNTAIN_VALUE_FIELDS" :key="field">
-              <span>{{ rewardLabel(field) }}</span>
+              <span class="fountain-item">
+                <img :src="rewardIcon(field)" alt="" width="22" height="22">
+                {{ rewardLabel(field) }}
+              </span>
               <input
-                v-model.number="profile.values[field]"
+                v-model.number="activeValues[field]"
                 class="form-input"
                 type="number"
                 min="0"
                 :max="FOUNTAIN_MAX_VALUE"
                 step="any"
-                :aria-invalid="!isFountainValue(profile.values[field])"
+                :aria-invalid="!isFountainValue(activeValues[field])"
               >
             </label>
           </div>
-          <p class="fountain-note">{{ rewardLabel('rune5') }} · {{ isFountainValue(profile.values.rune4) ? number(profile.values.rune4 * 2) : '—' }}</p>
+          <p class="fountain-note fountain-item">
+            <img :src="rewardIcon('rune5')" alt="" width="22" height="22">
+            {{ rewardLabel('rune5') }} · {{ isFountainValue(activeValues.rune4) ? number(activeValues.rune4 * 2) : '—' }}
+          </p>
+          <p class="fountain-note">{{ t('fountainValuationNote') }}</p>
           <div class="fountain-actions">
-            <button class="btn btn-ghost btn-sm" type="button" @click="applyValues(profile.values, FOUNTAIN_DEFAULT_VALUES)">
+            <button class="btn btn-ghost btn-sm" type="button" @click="applyValues(activeValues, FOUNTAIN_DEFAULT_VALUES)">
               {{ t('fountainReset') }}
             </button>
-            <button class="btn btn-ghost btn-sm" type="button" @click="applyValues(profile.values, FOUNTAIN_ZERO_VALUES)">
+            <button class="btn btn-ghost btn-sm" type="button" @click="applyValues(activeValues, FOUNTAIN_ZERO_VALUES)">
               {{ t('fountainZero') }}
             </button>
           </div>
         </fieldset>
-      </div>
-    </section>
+      </section>
 
-    <p v-if="status !== 'ready'" class="fountain-note" role="status">
-      {{ translatePart(status) }}
-      <button v-if="status === 'failed'" class="btn btn-ghost btn-sm" type="button" @click="recalculate">
-        {{ t('fountainRetry') }}
-      </button>
-    </p>
+      <section class="card fountain-section fountain-summary" :aria-label="t('fountainRewardChart')">
+        <div class="fountain-overview-heading">
+          <h2 class="card-title">{{ t('fountainRewardChart') }}</h2>
+          <span class="fountain-profile-tag">{{ profileLabel(activeId) }} · {{ translatePart(strategy) }}</span>
+        </div>
+        <p v-if="status !== 'ready'" class="fountain-note" role="status">
+          {{ translatePart(status) }}
+          <button v-if="status === 'failed'" class="btn btn-ghost btn-sm" type="button" @click="recalculate">
+            {{ t('fountainRetry') }}
+          </button>
+        </p>
+        <template v-if="activeResult">
+          <dl class="fountain-metrics">
+            <div>
+              <dt>{{ t('fountainNetValue') }}</dt>
+              <dd>{{ number(strategyRows[strategy].netValue) }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('fountainNetDiamonds') }}</dt>
+              <dd>{{ number(strategyRows[strategy].netDiamonds) }}</dd>
+            </div>
+            <div>
+              <dt>{{ t('fountainSlotValue') }}</dt>
+              <dd>{{ number(activeResult.singleSlotValue) }}</dd>
+            </div>
+          </dl>
+          <ul class="fountain-reward-chart">
+            <li v-for="reward in FOUNTAIN_REWARDS" :key="reward" class="fountain-reward">
+              <div class="fountain-item fountain-reward-label">
+                <img :src="rewardIcon(reward)" alt="" width="28" height="28">
+                <span>{{ metricLabel(reward) }}</span>
+              </div>
+              <div
+                v-for="profile in profiles"
+                :key="profile.id"
+                class="fountain-bar-row"
+                :class="['fountain-bars-' + profile.id, { 'fountain-active-bar': activeId === profile.id }]"
+              >
+                <span>{{ profile.id.toUpperCase() }}</span>
+                <span class="fountain-bar-track" aria-hidden="true">
+                  <span :style="{ width: barWidth(reward, profile.id) }"></span>
+                </span>
+                <strong>{{ number(comparison[profile.id][reward], reward) }}</strong>
+              </div>
+            </li>
+          </ul>
+          <p class="fountain-note">{{ t('fountainChartNote') }}</p>
+        </template>
+      </section>
+    </div>
 
     <template v-if="result">
       <section class="card fountain-section" :aria-label="t('fountainReturns')">
         <h2 class="card-title">{{ t('fountainReturns') }}</h2>
-        <p class="fountain-note">{{ t('fountainStrategyNote') }}</p>
-        <div class="fountain-metrics">
-          <div class="stat-box">
-            <div class="stat-label">{{ t('fountainSlotValue') }}</div>
-            <div class="stat-value">{{ number(result.a.singleSlotValue) }}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">{{ t('fountainNetValue') }}</div>
-            <div class="stat-value">{{ number(strategyRows[strategy].netValue) }}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">{{ t('fountainNetDiamonds') }}</div>
-            <div class="stat-value">{{ number(strategyRows[strategy].netDiamonds) }}</div>
-          </div>
-        </div>
+        <p class="fountain-note">{{ t('fountainStrategyNote', { profile: profileLabel(activeId) }) }}</p>
         <div class="fountain-scroll" tabindex="0" role="region" :aria-label="t('fountainReturns')">
           <table class="data-table fountain-table">
             <thead><tr>
@@ -139,7 +183,7 @@
 
     <section class="card fountain-section" :aria-label="t('fountainBoard')">
       <h2 class="card-title">{{ t('fountainBoard') }}</h2>
-      <p class="fountain-note">{{ t('fountainBoardNote', { strategy: translatePart(strategy) }) }}</p>
+      <p class="fountain-note">{{ t('fountainBoardNote', { profile: profileLabel(activeId), strategy: translatePart(strategy) }) }}</p>
       <div class="fountain-fields">
         <label>
           <span>{{ t('fountainBoardSlots') }}</span>
@@ -172,37 +216,44 @@
         <dl v-else class="fountain-thresholds">
           <div v-for="size in FOUNTAIN_MAX_SLOTS" :key="size">
             <dt>{{ t('fountainSlotCount', { count: size }) }}</dt>
-            <dd>{{ number(result.a.thresholds[strategy][size]) }}</dd>
+            <dd>{{ number(activeResult.thresholds[strategy][size]) }}</dd>
           </div>
         </dl>
       </details>
     </section>
 
-    <section class="card fountain-section" :aria-label="t('fountainProbability')">
-      <h2 class="card-title">{{ t('fountainProbability') }}</h2>
-      <p class="fountain-note">{{ t('fountainModel') }}</p>
-      <p class="fountain-note">{{ t('fountainAssumptions', { cost: FOUNTAIN_REFRESH_COST }) }}</p>
-      <div class="fountain-scroll" tabindex="0" role="region" :aria-label="t('fountainProbability')">
-        <table class="data-table fountain-table">
-          <thead><tr>
-            <th scope="col">{{ t('fountainRarity') }}</th>
-            <th scope="col">{{ t('fountainReward') }}</th>
-            <th scope="col">{{ t('fountainProbability') }}</th>
-          </tr></thead>
-          <tbody>
-            <tr v-for="outcome in outcomes" :key="outcome.id">
-              <td>{{ outcome.rarity }}</td>
-              <th scope="row">{{ rewardLabel(outcome.reward) }} {{ rewardQuantity(outcome) }}</th>
-              <td>{{ percent.format(outcome.probability) }}</td>
-            </tr>
-          </tbody>
-        </table>
+    <details class="card fountain-section fountain-probability">
+      <summary class="card-title">{{ t('fountainProbability') }}</summary>
+      <div class="fountain-probability-body">
+        <p class="fountain-note">{{ t('fountainModel') }}</p>
+        <p class="fountain-note">{{ t('fountainAssumptions', { cost: FOUNTAIN_REFRESH_COST }) }}</p>
+        <div class="fountain-scroll" tabindex="0" role="region" :aria-label="t('fountainProbability')">
+          <table class="data-table fountain-table">
+            <thead><tr>
+              <th scope="col">{{ t('fountainRarity') }}</th>
+              <th scope="col">{{ t('fountainReward') }}</th>
+              <th scope="col">{{ t('fountainProbability') }}</th>
+            </tr></thead>
+            <tbody>
+              <tr v-for="outcome in outcomes" :key="outcome.id">
+                <td>{{ outcome.rarity }}</td>
+                <th scope="row">
+                <span class="fountain-item">
+                  <img :src="rewardIcon(outcome.reward)" alt="" width="22" height="22" loading="lazy">
+                  {{ rewardLabel(outcome.reward) }} {{ rewardQuantity(outcome) }}
+                </span>
+              </th>
+                <td>{{ percent.format(outcome.probability) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="fountain-sources">
+          <a href="https://wikiwiki.jp/mememori/%E7%A5%88%E3%82%8A%E3%81%AE%E6%B3%89" target="_blank" rel="noopener noreferrer">{{ t('fountainRewardSource') }}</a>
+          <a href="https://github.com/moonheart/mementomori-helper/blob/master/MementoMori/Funcs/BountyQuest.cs" target="_blank" rel="noopener noreferrer">{{ t('fountainBaselineSource') }}</a>
+        </p>
       </div>
-      <p class="fountain-sources">
-        <a href="https://wikiwiki.jp/mememori/%E7%A5%88%E3%82%8A%E3%81%AE%E6%B3%89" target="_blank" rel="noopener noreferrer">{{ t('fountainRewardSource') }}</a>
-        <a href="https://github.com/moonheart/mementomori-helper/blob/master/MementoMori/Funcs/BountyQuest.cs" target="_blank" rel="noopener noreferrer">{{ t('fountainBaselineSource') }}</a>
-      </p>
-    </section>
+    </details>
   </div>
 </template>
 
@@ -212,7 +263,7 @@ import { useI18n } from 'vue-i18n'
 import {
   adviseFountainBoard, fountainOutcomes, isFountainValue, valueFountainTotals,
   FOUNTAIN_DEFAULT_VALUES, FOUNTAIN_MAX_SLOTS, FOUNTAIN_MAX_VALUE, FOUNTAIN_REFRESH_COST,
-  FOUNTAIN_STRATEGIES, FOUNTAIN_VALUE_FIELDS, FOUNTAIN_ZERO_VALUES,
+  FOUNTAIN_REWARDS, FOUNTAIN_STRATEGIES, FOUNTAIN_VALUE_FIELDS, FOUNTAIN_ZERO_VALUES,
 } from '../engine/fountainCalc.js'
 import { readStorage, writeStorage } from '../utils/storage.js'
 
@@ -238,6 +289,8 @@ function loadProfiles() {
 
 const profiles = reactive(loadProfiles())
 const [profileA, profileB] = profiles
+const activeId = ref('a')
+const activeValues = computed(() => activeId.value === 'a' ? profileA.values : profileB.values)
 const dailySlots = ref(8)
 const strategy = ref('optimal')
 const doubled = ref(false)
@@ -246,6 +299,7 @@ const boardSlots = ref(2)
 const board = reactive(Array(FOUNTAIN_MAX_SLOTS).fill(''))
 const outcomes = computed(() => fountainOutcomes(doubled.value))
 const result = shallowRef(null)
+const activeResult = computed(() => result.value?.[activeId.value])
 const status = ref('loading')
 const metrics = ['netValue', 'netDiamonds', 'refreshes', 'cost', 'diamonds', 'rune4', 'rune5', 'gold', 'orbs', 'shards']
 const strategyMetrics = ['netValue', 'dispatchDelta', ...metrics.slice(1)]
@@ -308,12 +362,12 @@ function applyValues(target, values) {
 }
 
 const strategyRows = computed(() => {
-  if (!result.value) return null
-  const { strategies } = result.value.a
-  const baseline = valueFountainTotals(strategies.dispatch[dailySlots.value], profileA.values)
+  if (!activeResult.value) return null
+  const { strategies } = activeResult.value
+  const baseline = valueFountainTotals(strategies.dispatch[dailySlots.value], activeValues.value)
   return Object.fromEntries(FOUNTAIN_STRATEGIES.map((id) => {
     const totals = strategies[id][dailySlots.value]
-    const netValue = valueFountainTotals(totals, profileA.values)
+    const netValue = valueFountainTotals(totals, activeValues.value)
     return [id, { ...totals, netValue, dispatchDelta: netValue - baseline }]
   }))
 })
@@ -331,16 +385,26 @@ const advice = computed(() => {
   if (!result.value) return null
   const selected = board.slice(0, boardSlots.value).map((id) => outcomes.value.find((outcome) => outcome.id === id))
   if (selected.some((outcome) => !outcome)) return null
-  return adviseFountainBoard(selected, profileA.values, result.value.a.thresholds[strategy.value])
+  return adviseFountainBoard(selected, activeValues.value, activeResult.value.thresholds[strategy.value])
 })
 
 const decimal = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 2, minimumFractionDigits: 2 }))
 const quantity = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 3, minimumFractionDigits: 3 }))
 const percent = computed(() => new Intl.NumberFormat(locale.value, { style: 'percent', maximumFractionDigits: 1 }))
-const rewardMetrics = new Set(['diamonds', 'rune4', 'rune5', 'gold', 'orbs', 'shards'])
+const rewardIcons = { diamonds: '0009', rune4: '0058', rune5: '0058', gold: '0010', orbs: '0016', shards: '0070' }
+
+function rewardIcon(reward) {
+  return `${import.meta.env.BASE_URL}images/items/Item_${rewardIcons[reward]}.png`
+}
+
+function barWidth(reward, id) {
+  const { a, b } = comparison.value
+  const maximum = Math.max(a[reward], b[reward])
+  return maximum > 0 ? `${comparison.value[id][reward] / maximum * 100}%` : '0%'
+}
 
 function number(value, metric, signed = false) {
-  const formatter = rewardMetrics.has(metric) && metric !== 'diamonds' ? quantity.value : decimal.value
+  const formatter = FOUNTAIN_REWARDS.includes(metric) && metric !== 'diamonds' ? quantity.value : decimal.value
   const rounded = Number(value.toFixed(formatter.resolvedOptions().maximumFractionDigits))
   return (signed && rounded > 0 ? '+' : '') + formatter.format(rounded === 0 ? 0 : rounded)
 }
@@ -359,7 +423,7 @@ function rewardLabel(reward) {
 
 function metricLabel(metric) {
   if (metric === 'gold') return t('fountainGoldHours')
-  return rewardMetrics.has(metric) ? rewardLabel(metric) : translatePart(metric)
+  return FOUNTAIN_REWARDS.includes(metric) ? rewardLabel(metric) : translatePart(metric)
 }
 
 function rewardQuantity(outcome) {
@@ -369,10 +433,22 @@ function rewardQuantity(outcome) {
 
 <style scoped>
 .fountain-layout,
-.fountain-section {
+.fountain-section,
+.fountain-probability-body {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
+}
+
+.fountain-section {
+  align-content: start;
+  padding: 16px;
+}
+
+.fountain-overview {
+  display: grid;
+  grid-template-columns: minmax(300px, 2fr) minmax(0, 5fr);
+  gap: 12px;
 }
 
 .fountain-section .card-title,
@@ -383,59 +459,231 @@ function rewardQuantity(outcome) {
 
 .fountain-note {
   color: var(--text-muted);
-  font-size: var(--fs-sm);
+  font-size: var(--fs-xs);
 }
 
-.fountain-fields,
-.fountain-profiles,
-.fountain-metrics {
+.fountain-fields {
   display: grid;
-  gap: 12px;
+  gap: 8px 10px;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
 }
 
-.fountain-profiles {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
-}
-
-.fountain-profiles fieldset {
-  display: grid;
-  gap: 10px;
-  min-width: 0;
-  border: 1px solid var(--border-subtle);
-  border-radius: 8px;
-  padding: 12px;
-}
-
-.fountain-profiles legend {
-  padding-inline: 6px;
+.fountain-controls .fountain-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .fountain-fields label,
 .fountain-field {
   display: grid;
   align-content: start;
-  gap: 5px;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--fs-sm);
+}
+
+.fountain-fields :is(.form-input, .form-select) {
+  width: 100%;
   min-width: 0;
 }
 
 .fountain-fields .fountain-check {
   display: flex;
   align-items: center;
-  align-self: end;
-  min-height: 36px;
   gap: 8px;
+  grid-column: 1 / -1;
 }
 
 .fountain-field {
   justify-self: start;
 }
 
+.fountain-valuation-heading,
+.fountain-overview-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fountain-valuation-heading {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 10px;
+}
+
+.fountain-switch {
+  display: inline-flex;
+  padding: 2px;
+  gap: 2px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-base);
+}
+
+.fountain-switch button {
+  min-width: 34px;
+  min-height: 30px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fountain-switch button[aria-pressed='true'] {
+  color: var(--gold-light);
+  background: var(--gold-dim);
+}
+
+.fountain-editor {
+  border: 0;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+
 .fountain-actions,
 .fountain-sources {
   display: flex;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
+}
+
+.fountain-item {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.fountain-item img {
+  flex: none;
+  object-fit: contain;
+}
+
+.fountain-profile-tag {
+  color: var(--gold);
+  font-size: var(--fs-xs);
+}
+
+.fountain-metrics,
+.fountain-reward-chart {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.fountain-metrics > div,
+.fountain-reward {
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--bg-base) 65%, transparent);
+  padding: 9px 10px;
+}
+
+.fountain-metrics dt {
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.fountain-metrics dd {
+  margin: 3px 0 0;
+  color: var(--gold);
+  font-size: clamp(16px, 2vw, 24px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.fountain-reward-chart {
+  list-style: none;
+  padding: 0;
+}
+
+.fountain-reward-label {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.fountain-bar-row {
+  display: grid;
+  grid-template-columns: 1ch minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  min-height: 19px;
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.fountain-bars-a {
+  --fountain-bar: var(--gold);
+}
+
+.fountain-bars-b {
+  --fountain-bar: var(--info);
+}
+
+.fountain-active-bar {
+  color: var(--text-primary);
+}
+
+.fountain-active-bar > :first-child {
+  color: var(--fountain-bar);
+  font-weight: 700;
+}
+
+.fountain-bar-track {
+  display: block;
+  height: 5px;
+  border-radius: 4px;
+  overflow: hidden;
+  background-color: var(--border-subtle);
+}
+
+.fountain-bar-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--fountain-bar);
+}
+
+.fountain-probability > summary {
+  cursor: pointer;
+  list-style: revert;
+}
+
+.fountain-probability[open] > summary {
+  margin-bottom: 12px;
+}
+
+@media (max-width: 1024px) {
+  .fountain-overview {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 540px) {
+  .fountain-section {
+    padding: 12px;
+  }
+
+  .fountain-reward-chart {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .fountain-metrics > div,
+  .fountain-reward {
+    padding-inline: 7px;
+  }
 }
 
 .fountain-scroll {
