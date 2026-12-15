@@ -902,6 +902,13 @@
     "elementType": 5,
     "isLimited": true
   },
+  "142": {
+    "id": 142,
+    "nameKey": "[CharacterName142]",
+    "name2Key": "[CharacterSubName142]",
+    "elementType": 7,
+    "isLimited": false
+  },
   "148": {
     "id": 148,
     "nameKey": "[CharacterName148]",
@@ -971,5 +978,19 @@
     "name2Key": "[CharacterSubName158]",
     "elementType": 2,
     "isLimited": true
+  },
+  "159": {
+    "id": 159,
+    "nameKey": "[CharacterName159]",
+    "name2Key": "[CharacterSubName159]",
+    "elementType": 3,
+    "isLimited": true
+  },
+  "160": {
+    "id": 160,
+    "nameKey": "[CharacterName160]",
+    "name2Key": "[CharacterSubName160]",
+    "elementType": 5,
+    "isLimited": false
   }
 }

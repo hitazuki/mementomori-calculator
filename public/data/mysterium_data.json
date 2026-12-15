@@ -2382,7 +2382,7 @@
     "nameKey": "[CharacterCollectionName105]",
     "reqCids": [
       158,
-      0
+      159
     ],
     "params": [
       {
@@ -2396,6 +2396,29 @@
         "nameKey": "[BattleParameterTypeDefense]",
         "ctype": 2,
         "val": 100
+      }
+    ],
+    "baseParams": []
+  },
+  {
+    "id": 111,
+    "nameKey": "[CharacterCollectionName111]",
+    "reqCids": [
+      5,
+      0
+    ],
+    "params": [
+      {
+        "ptype": 13,
+        "nameKey": "[BattleParameterTypeDefense]",
+        "ctype": 2,
+        "val": 100
+      },
+      {
+        "ptype": 7,
+        "nameKey": "[BattleParameterTypeCritical]",
+        "ctype": 3,
+        "val": 70
       }
     ],
     "baseParams": []
