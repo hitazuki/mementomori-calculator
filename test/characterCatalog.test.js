@@ -75,7 +75,7 @@ test('Actions-generated catalog has matching complete records in every language'
     expected = signature
     assert.deepEqual(data.characters.find(character => character.id === 123).exclusiveEffects.map(effect => effect.level), [1, 2, 3])
     for (const character of data.characters) {
-      assert.ok(character.name && [1, 2, 3, 4, 5, 6].includes(character.element))
+      assert.ok(character.name && Number.isInteger(character.element) && character.element > 0)
       assert.ok([1, 2, 4].includes(character.job) && character.speed > 0)
       assert.ok(character.skills.length)
       assert.ok(character.exclusiveEffects.every(effect => effect.text && [1, 2, 3].includes(effect.level)))

@@ -1,6 +1,6 @@
 <template>
   <span class="catalog-traits">
-    <span :title="elementName"><img :src="`${base}images/elements/icon_element_${element}.png`" :alt="elementName" width="28" height="28" decoding="async"></span>
+    <span :title="elementName"><span v-if="element > 6">#{{ element }}</span><img v-else :src="`${base}images/elements/icon_element_${element}.png`" :alt="elementName" width="28" height="28" decoding="async"></span>
     <span :title="jobName"><img v-if="!failed && jobFile" :src="`${base}images/jobs/icon_job_${jobFile}.png`" :alt="jobName" width="28" height="28" decoding="async" @error="failed = true"><span v-else>{{ jobName }}</span></span>
   </span>
 </template>

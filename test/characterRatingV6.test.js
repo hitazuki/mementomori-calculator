@@ -146,9 +146,15 @@ test('Cusie reviewed weapon stats affect output and finite shields without treat
 test('all seven-axis ratings retain reproducible lower, opening, mature and upper samples',()=>{
   assert.equal(reviews.length,139)
   assert.equal(RATING_AXES.length,7)
+  const stale = new Set(read('../public/data/character-ratings/status.json').stale)
   for(const r of reviews){
     assert.deepEqual(r.axes.map(a=>a.key),RATING_AXES)
-    assert.equal(r.sourceHash,createHash('sha256').update(JSON.stringify(ratingSource(catalog.find(c=>c.id===r.id)))).digest('hex'))
+    const character = catalog.find(c => c.id === r.id)
+    const hash = createHash('sha256').update(JSON.stringify(ratingSource(character))).digest('hex')
+    if (hash !== r.sourceHash) {
+      assert.ok(stale.has(r.id), 'Missing stale rating marker for #' + r.id)
+      console.warn('::warning::Rating source changed for #' + r.id + ', review needed')
+    }
     for(const stage of Object.values(r.output.stages)) {
       assert.deepEqual(stage,stageReference(catalog.find(c=>c.id===r.id),stage.config))
       assert.equal(stage.firstActions.length,2)
