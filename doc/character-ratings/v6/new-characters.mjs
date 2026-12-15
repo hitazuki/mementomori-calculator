@@ -1,6 +1,259 @@
 // New v6 reviews have no historical six-axis scores. All levels and three
 // weapon tiers were reviewed against the catalog; hashes are review evidence.
 export const newCharacters = {
+  "142": {
+    "sourceHash": "c00d2e60d98880fbb69c5bcdee63f20f1a3a281927b9f9172abff7109d4e103d",
+    "reviewedAt": "2026-12-15",
+    "input": {
+      "S1": "4.9,1,5",
+      "S2": "4.1,6,0",
+      "N": "1,1,1"
+    },
+    "effects": {
+      "attack": 0.5
+    },
+    "stages": {
+      "lower": {
+        "effects": {
+          "attack": 0
+        }
+      },
+      "upper": {
+        "components": {
+          "S1": "9.8,1,5",
+          "S2": "8.2,6,0"
+        }
+      }
+    },
+    "states": [
+      {
+        "label": "四属性",
+        "effects": {
+          "hp": 0.4
+        },
+        "evidence": [
+          "P2"
+        ]
+      },
+      {
+        "label": "不足四属性",
+        "effects": {},
+        "evidence": [
+          "P2"
+        ]
+      }
+    ],
+    "lifecycle": {
+      "activeWindow": "四属性开局生命+40%",
+      "replenishment": "S2每4回合治疗低血3人，未必选中自身",
+      "afterExpiry": "生命加成常驻，无盾"
+    },
+    "auxiliary": [
+      {
+        "key": "protection",
+        "score": 3,
+        "reason": "S2每4回合治疗生命比例最低的3人，各为自身攻击的50%，溢出无效。"
+      },
+      {
+        "key": "support",
+        "score": 0,
+        "reason": "通用战斗仅强化自身。"
+      },
+      {
+        "key": "control",
+        "score": 0,
+        "reason": "技能效果无行动干扰。"
+      }
+    ],
+    "conditions": "按四属性队伍攻击+50%、生命+40%评分。公会战限定翻倍与邻位增益另计。",
+    "tags": "attack@P2,health@P2,speed@P1,accuracy@P1,heal@S2",
+    "note": "S1五敌各490%，S2随机六段410%。"
+  },
+  "159": {
+    "sourceHash": "05182a31285ab8464ed8bcb54789a39c1a91e7fe7cf2752410a3ea8ed2b2967e",
+    "reviewedAt": "2026-12-15",
+    "input": {
+      "S1": "6.8,4,1",
+      "S2": "11.4,6,1",
+      "N": "1,1,1"
+    },
+    "effects": {
+      "attack": 0.75
+    },
+    "stages": {
+      "lower": {
+        "effects": {
+          "attack": 0
+        },
+        "components": {
+          "S1": "3.4,4,1",
+          "S2": "3.8,6,1"
+        }
+      },
+      "opening": {
+        "effects": {
+          "attack": 0
+        },
+        "components": {
+          "S1": "3.4,4,1",
+          "S2": "5.7,6,1"
+        }
+      },
+      "upper": {"highHp": true},
+      "lateLow": {
+        "components": {
+          "S2": "7.6,6,1"
+        }
+      }
+    },
+    "states": [
+      {
+        "label": "常驻",
+        "effects": {
+          "hp": 0.75,
+          "reduction": 0.6
+        },
+        "evidence": [
+          "P2"
+        ]
+      },
+      {
+        "label": "主动治疗后至回合末",
+        "effects": {
+          "hp": 0.75,
+          "reduction": 0.6,
+          "defense": 0.75
+        },
+        "evidence": [
+          "P1",
+          "P2"
+        ]
+      }
+    ],
+    "lifecycle": {
+      "activeWindow": "开局生命+75%、减伤60%",
+      "replenishment": "前6回合双主动各回复攻击的15%",
+      "afterExpiry": "第7回合失去自疗，生命与减伤保留"
+    },
+    "auxiliary": [
+      {
+        "key": "protection",
+        "score": 5,
+        "reason": "S1后全队抗暴+30%持续2回合。自身受到主动治疗后全队防御+75%至回合末。"
+      },
+      {
+        "key": "support",
+        "score": 0,
+        "reason": "技能效果无进攻辅助。"
+      },
+      {
+        "key": "control",
+        "score": 0,
+        "reason": "技能效果无行动干扰。"
+      }
+    ],
+    "conditions": "锁定最低攻击敌人。S2按目标攻击低于自身与未满足两档取中点。第7回合加攻75%，双主动伤害翻倍。",
+    "tags": "health@P2,reduction@P2,attack@P2,defense@P1,resistance@S1+W,heal@S1+S2",
+    "note": "S1四段，S2六段。第7回合才翻倍。"
+  },
+  "160": {
+    "defenseCopy": ["等效生命（完整护盾）：物理874%／魔法514%。首回合攻击500%盾持续6回合。","等效生命（护盾耗尽后）：物理291%／魔法171%。仅一次，不刷新；常驻防御与物防各+150%。"],
+    "sourceHash": "024d0607cdf96e6d3aae174726ab2bfa1ee1c5213a2971dcf8e8cf156372943d",
+    "reviewedAt": "2026-12-15",
+    "input": {
+      "S1": "7.5,1,2",
+      "S2": "8.4,2,2",
+      "N": "1,1,1"
+    },
+    "effects": {},
+    "stages": {
+      "opening": {
+        "scenarios": {
+          "1": {
+            "components": {
+              "S1": "15,1,1"
+            }
+          }
+        }
+      },
+      "lower": {
+        "scenarios": {
+          "1": {
+            "components": {
+              "S1": "15,1,1"
+            }
+          }
+        }
+      },
+      "mature": {
+        "scenarios": {
+          "1": {
+            "components": {
+              "S1": "15,1,1"
+            }
+          }
+        }
+      },
+      "upper": {
+        "scenarios": {
+          "1": {
+            "components": {
+              "S1": "15,1,1"
+            }
+          }
+        }
+      }
+    },
+    "states": [
+      {
+        "label": "首回合完整盾",
+        "effects": {
+          "defense": 1.5,
+          "physicalDefense": 1.5,
+          "shieldAttack": 5
+        },
+        "evidence": [
+          "P2",
+          "W"
+        ]
+      },
+      {
+        "label": "耗盾后",
+        "effects": {
+          "defense": 1.5,
+          "physicalDefense": 1.5
+        },
+        "evidence": [
+          "P2"
+        ]
+      }
+    ],
+    "lifecycle": {
+      "activeWindow": "首回合攻击500%盾持续6回合",
+      "replenishment": "仅一次，不刷新",
+      "afterExpiry": "常驻防御与物防各+150%"
+    },
+    "auxiliary": [
+      {
+        "key": "protection",
+        "score": 7,
+        "reason": "首回合给最高攻击队友500%攻击盾6回合。全队受克制时减伤15%。S2全队净化1种，至多两属性时自身受暴击也触发净化。"
+      },
+      {
+        "key": "support",
+        "score": 7,
+        "reason": "S1连接防御最高与最低两敌，传递50%伤害4回合。一方阵亡或重施即解除，单敌无收益。"
+      },
+      {
+        "key": "control",
+        "score": 0,
+        "reason": "技能效果无行动干扰。"
+      }
+    ],
+    "conditions": "暂评：已计三档专武技能，缺专武被动面板。单敌S1翻倍，双目标传递伤害不计入直接输出。",
+    "tags": "shield@P2+W,defense@P2,reduction@P1,cleanse@P1+S2,resonance@S1+W",
+    "note": "S1双目标，单敌1500%。S2两次各攻击两敌。"
+  },
   158: {
     sourceHash: 'ed606bb37fbe4d5ebd60fc7f1b47bb3190b974d3c240bf5ee0be585e20e505a8',
     reviewedAt: '2026-12-03',

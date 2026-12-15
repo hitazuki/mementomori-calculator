@@ -20,7 +20,7 @@ test('expanded finite-capacity anchors separate 400, 600 and 800 percent without
 })
 
 test('all reviews retain source checks and reproducible survival states',()=>{
-  assert.equal(Object.keys(survivalCalibration.records).length,139)
+  assert.equal(Object.keys(survivalCalibration.records).length,142)
   for(const r of records) {
     const c=survivalCalibration.records[r.id]
     assert.equal(c.sourceHash,r.sourceHash)

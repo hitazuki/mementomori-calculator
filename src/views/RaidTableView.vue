@@ -716,6 +716,7 @@ const elementFilters = Object.freeze([
   { element: RAID_ELEMENTS.YELLOW, nameKey: 'raidElementYellow' },
   { element: RAID_ELEMENTS.LIGHT, nameKey: 'raidElementLight' },
   { element: RAID_ELEMENTS.DARK, nameKey: 'raidElementDark' },
+  { element: RAID_ELEMENTS.STAR, nameKey: 'raidElementStar' },
 ])
 const bossTemplates = Object.values(RAID_BOSS_TEMPLATES)
 const defaults = createRaidPresetConfig(DEFAULT_RAID_PRESET)

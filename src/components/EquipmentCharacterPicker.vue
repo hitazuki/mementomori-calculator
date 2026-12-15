@@ -45,7 +45,7 @@ import { characterThumbnailPath } from '../utils/imageAssets.js'
 const { t } = useI18n()
 const { characterId, rarity, rarities, selectCharacter } = useEquipmentConditions()
 const { characters, loading, error, load, selectionLabel } = useEquipmentCharacterCatalog()
-const elements = ['catalogAll', 'raidElementBlue', 'raidElementRed', 'raidElementGreen', 'raidElementYellow', 'raidElementLight', 'raidElementDark']
+const elements = ['catalogAll', 'raidElementBlue', 'raidElementRed', 'raidElementGreen', 'raidElementYellow', 'raidElementLight', 'raidElementDark','raidElementStar']
 const open = ref(false)
 const element = ref(0)
 const search = ref('')

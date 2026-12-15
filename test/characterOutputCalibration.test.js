@@ -60,7 +60,7 @@ test('all axes and the lightweight index reject fractional scores',()=>{
 })
 
 test('all output scores use reproducible panel samples and preserve the three auxiliary axes',()=>{
-  assert.equal(records.length,139)
+  assert.equal(records.length,142)
   for(const r of records){
     const c=r.outputCalibration,source=outputCalibration.records[r.id]
     assert.equal(source.sourceHash,r.sourceHash)

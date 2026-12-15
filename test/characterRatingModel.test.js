@@ -141,8 +141,8 @@ test('all 134 v5 assessments retain six decisions, reproducible final references
       let historical=r.id===97?{...character(r.id),exclusiveEffects:[],exclusivePassives:[]}:character(r.id)
       // Aine's 2026-10-15 team Shield buff is reviewed in v6; v5 retains
       // the complete pre-buff source and must reproduce its original hash.
-      if(r.id===65) {
-        const source=read('../doc/character-ratings/v5/sources/65.json')
+      if(r.id===65 || r.id===35) {
+        const source=read(`../doc/character-ratings/v5/sources/${r.id}.json`)
         historical={...historical,...source,exclusivePassives:[source.exclusivePassive]}
       }
       assert.deepEqual(r.output,referenceFor(historical))

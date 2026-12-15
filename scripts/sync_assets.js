@@ -1517,14 +1517,16 @@ export async function syncAssets(options) {
   return syncMoonheartCharacterIcons(options);
 }
 
-async function syncJobIcons() {
-  for (const job of ['warrior', 'sniper', 'sorcerer']) {
-    const id = `icon_job_${job}`;
+async function syncAtlasIcons() {
+  const catalog = JSON.parse(fs.readFileSync(path.join(CHARACTER_DEST_DIR, '../../data/character-catalog/zh-CN/index.json'), 'utf8'));
+  const elements = new Set(catalog.characters.map(c => c.element).filter(id => Number.isInteger(id) && id > 0));
+  const ids = ['icon_job_warrior', 'icon_job_sniper', 'icon_job_sorcerer', ...Array.from(elements, n => `icon_element_${n}`)];
+  for (const id of ids) {
     const icon = await downloadMoonheartIcon(id, {
-      destDir: path.join(CHARACTER_DEST_DIR, '..', 'jobs'),
+      destDir: path.join(CHARACTER_DEST_DIR, '..', id.startsWith('icon_element_') ? 'elements' : 'jobs'),
       url: `https://list.moonheart.dev/p/public/mmtm/AddressableLocalAssets/Atlas/${id}.png`,
     });
-    if (icon.status === 'unavailable') warn(`Job icon unavailable: ${job}`);
+    if (icon.status === 'unavailable') warn(`Atlas icon unavailable: ${id}`);
   }
 }
 
@@ -1537,7 +1539,7 @@ async function main() {
       await syncLegacyAssets();
     } else {
       await syncAssets();
-      await syncJobIcons();
+      await syncAtlasIcons();
     }
   } catch (error) {
     const message = error?.stack || error?.message || String(error);

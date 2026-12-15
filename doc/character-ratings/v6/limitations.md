@@ -39,3 +39,14 @@
 156防护：常驻50%减伤与75%阻绝相乘，首击等效生命800%；攻击后存活才给该攻击者增加1层，后续最高90%阻绝为2000%条件容量，不能回填前一次伤害。层数在该敌人行动结束时清空；一次攻击内多段如何触发层数仍需日志，不假设五段必满。防御穿透下降属于对应敌人的短时弱化，未并入800%保底，亦非全队常驻25%减伤。本条原始9/9分已由全池重校准替代：常驻800%支撑爆防/持续生存各10分，依据保底容量而非条件2000%；无回复不再视为10分否决条件；两主攻友军持续50%输出增益、死亡仍可附层按8分进攻辅助评审，目标随攻击力排序可能变化，不保证固定同一队友始终满层。
 
 2026-10-29全池防御校准：有限容量公式与原始状态不变，调整容量尺和逐角色综合判断。所有角色的受击间隔、有效缺血及控制命中仍未模拟，不把校准后的分数当作精确生存回合。持续评分考虑长期到期后的底座，因此早期高峰容量相同的角色可以有不同长线分；复活、阈值截断、不死和选敌排除仍无法用一个普通等效生命数比较。
+
+## 2026-12-15 图鉴与七维复核
+
+核对 [CharacterMB](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/CharacterMB.json) 的 35、142、159、160。名称键为 [CharacterName35]、[CharacterName142]、[CharacterName159]、[CharacterName160]，后三者另有同编号的 CharacterSubName 键。142 的 ElementType 为 7。该表没有独立属性 IconId，Atlas 直接以属性编号 7 为资源后缀。[原图](https://list.moonheart.dev/p/public/mmtm/AddressableLocalAssets/Atlas/icon_element_7.png) 已核实为圆形火光 PNG。同步任务读取图鉴属性编号，沿用职业图标的缺失重试策略。
+
+同一键 [ElementTypeStar] 及上述角色名、称号核对自 [简中](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/TextResourceZhCnMB.json) 萤灯、[繁中](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/TextResourceZhTwMB.json) 熒燈、[英文](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/TextResourceEnUsMB.json) Cinder、[日文](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/TextResourceJaJpMB.json) 灯、[韩文](https://raw.githubusercontent.com/moonheart/mementomori-masterbook/master/Master/TextResourceKoKrMB.json) 불씨。
+
+- 35 的 P2 初级文本明确任一目标离场即解除本技能的共鸣。满级80%、双目标限制、专武和原评审依据均未变。v5 保存旧输入，v6 更新复核记录，七轴原分保留。
+- 142 按四属性通用战斗，专武攻击18%计面板，暴击评级不作固定暴率。公会战强化仅列上界。S2每人治疗为自身攻击50%，基础攻击对应20%基准生命，四属性技能加攻后为30%（未乘专武面板修正），受缺血及存活限制。自身未必入选。
+- 159 前六回合双主动各回复攻击15%，第七回合起不再自疗。被动减伤与生命常驻，抗暴不折固定减伤。两阶段分别取S2攻击条件的伤害中点。半血以上减冷却另列上界，不假设每次满足。主动治疗触发的防御增益仅到回合末。
+- 160 专武三档强化均已计入，缺最高被动面板，暂按无额外面板加成评估。S1只在单敌翻倍，共鸣另计进攻辅助。未把属性克制、物理暴伤降低并入通用减伤。盾仅首回合发放，持续分保留前六回合窗口。受暴击净化要求队伍至多两属性，按触发后每名队友解除一种记录，不推算触发频率。

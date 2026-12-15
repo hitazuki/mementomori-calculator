@@ -525,7 +525,7 @@
       "preservedStatesHash": "3646ca441cb7e27f13b0743568328f3765855b07507975eb5e397b36702a3078"
     },
     "35": {
-      "sourceHash": "f06261d405d2fcca6fca6beec0977665ae954b61170f7b458b0faced2e4d0e95",
+      "sourceHash": "2cdbaa619db4d84c5204a66a59e96a421f87c47010e671870a73efab6122582f",
       "previousScores": [
         5,
         6
@@ -537,7 +537,8 @@
       "note": "多敌伤害盾有上界，但S2开启、CD4重新生成有空窗；新面板容量跨档后复核，原开启/到期及补充限制保留。",
       "preservedAxesHash": "84d4c98a3f432d7dae50d1b734e81cc34ab663d7a518f7b25210d6c887a26502",
       "preservedOutputHash": "496f19454d16ec7e508808f620a277c05c12a0ff9ab987f90cb80bcbccd3a58d",
-      "preservedStatesHash": "d8ce1d9e40c6752be64085ff50c0e4db42d486637cc303fc3f757731b4f6e864"
+      "preservedStatesHash": "d8ce1d9e40c6752be64085ff50c0e4db42d486637cc303fc3f757731b4f6e864",
+      "reviewedAt": "2026-12-15"
     },
     "36": {
       "sourceHash": "b1d1e61b449aacd693cd060cddd67d708fd4575f05251e1c99684023ba34f3f3",
@@ -2106,6 +2107,33 @@
       "burstState": 0,
       "sustainState": 3,
       "note": "开局127%为有限容量2档；结合一次阈值屏障与首轮结束条件盾评4分。持续底座102%为0档；计前4回合防御和有限护盾的有效窗口，自损且无自产回复，综合2分。"
+    },
+    "142": {
+      "sourceHash": "c00d2e60d98880fbb69c5bcdee63f20f1a3a281927b9f9172abff7109d4e103d",
+      "reviewedAt": "2026-12-15",
+      "burstBase": 3,
+      "sustain": 4,
+      "burstState": 0,
+      "sustainState": 0,
+      "note": "四属性开局生命+40%；S2每4回合治疗低血3人，未必选中自身；生命加成常驻，无盾"
+    },
+    "159": {
+      "sourceHash": "05182a31285ab8464ed8bcb54789a39c1a91e7fe7cf2752410a3ea8ed2b2967e",
+      "reviewedAt": "2026-12-15",
+      "burstBase": 8,
+      "sustain": 8,
+      "burstState": 0,
+      "sustainState": 0,
+      "note": "开局生命+75%、减伤60%；前6回合双主动各回复攻击的15%；第7回合失去自疗，生命与减伤保留"
+    },
+    "160": {
+      "sourceHash": "024d0607cdf96e6d3aae174726ab2bfa1ee1c5213a2971dcf8e8cf156372943d",
+      "reviewedAt": "2026-12-15",
+      "burstBase": 8,
+      "sustain": 5,
+      "burstState": 0,
+      "sustainState": 1,
+      "note": "首回合攻击500%盾持续6回合；仅一次，不刷新；常驻防御与物防各+150%"
     }
   }
 }

@@ -144,7 +144,7 @@ test('Cusie reviewed weapon stats affect output and finite shields without treat
 })
 
 test('all seven-axis ratings retain reproducible lower, opening, mature and upper samples',()=>{
-  assert.equal(reviews.length,139)
+  assert.equal(reviews.length,142)
   assert.equal(RATING_AXES.length,7)
   const stale = new Set(read('../public/data/character-ratings/status.json').stale)
   for(const r of reviews){

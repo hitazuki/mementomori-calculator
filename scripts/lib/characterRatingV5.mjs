@@ -48,7 +48,7 @@ export function referenceFor(character, stage = {}) {
   const active = character.skills.filter(s=>/^S[12]$/.test(s.slot) && !stage.disabled?.includes(s.slot)).map(s=>({slot:s.slot,cooldown:s.cooldown}))
   // These changes recur in the mature form. Finite transformations are kept out.
   if (id===83 && !stage.early) active.find(s=>s.slot==='S2').selfReduction=5
-  if (id===126) active.find(s=>s.slot==='S2').selfReduction=1
+  if (id===126 || (id===159 && stage.highHp)) active.find(s=>s.slot==='S2').selfReduction=1
   const cycle = ratingCycle(active, id===109 ? {normalReduction:1,normalEvery:3}: {})
   const snapshots = [1,5].map(enemies => {
     const variants = {...components,...(enemies===1?singleOverrides[id]:{}),...stage.components,...stage.scenarios?.[enemies]?.components}

@@ -1,0 +1,162 @@
+{
+  "id": 35,
+  "name": "咪咪",
+  "title": "",
+  "element": 4,
+  "job": 1,
+  "rarity": "SR",
+  "speed": 3328,
+  "skills": [
+    {
+      "id": 35001,
+      "slot": "S1",
+      "name": "野性的利爪",
+      "cooldown": 5,
+      "levels": [
+        {
+          "type": "level",
+          "level": 1,
+          "unlockLevel": 1,
+          "text": "咪咪发挥流浪猫般的矫捷身手，随机对敌人进行4次攻击，每次造成攻击力×275%的物理伤害。击败的敌人越多，越容易激发野生动物的本能，每使1名技能目标失去战斗能力，攻击次数增加1次（合计最多8连击）。"
+        },
+        {
+          "type": "level",
+          "level": 2,
+          "unlockLevel": 81,
+          "text": "造成的物理伤害提升为攻击力×315%。"
+        },
+        {
+          "type": "level",
+          "level": 3,
+          "unlockLevel": 161,
+          "text": "第一波攻击次数增加为5次，连击上限增加为9次。"
+        }
+      ]
+    },
+    {
+      "id": 35002,
+      "slot": "S2",
+      "name": "夜猫华尔兹",
+      "cooldown": 4,
+      "levels": [
+        {
+          "type": "level",
+          "level": 1,
+          "unlockLevel": 11,
+          "text": "咪咪模仿她崇拜的舞娘，表演自己刚学会的舞蹈，随机对3名敌人造成攻击力×260%的物理伤害。咪咪身上每附带1种增益效果，造成的物理伤害增加攻击力×40%（最多可叠加到420%）。攻击结束后，咪咪获得技能总伤害×20%的「护盾」，效果持续4回合。"
+        },
+        {
+          "type": "level",
+          "level": 2,
+          "unlockLevel": 21,
+          "text": "造成的物理伤害提升为攻击力×290%。咪咪身上每附带1种增益效果，造成的物理伤害增幅提升为攻击力×60%（最多可叠加到530%）。"
+        },
+        {
+          "type": "level",
+          "level": 3,
+          "unlockLevel": 101,
+          "text": "技能目标增加为5名随机敌人。"
+        },
+        {
+          "type": "level",
+          "level": 4,
+          "unlockLevel": 181,
+          "text": "造成的物理伤害提升为攻击力×350%（最多可叠加到590%）。"
+        }
+      ]
+    },
+    {
+      "id": 35003,
+      "slot": "P1",
+      "name": "舞梦的野猫",
+      "cooldown": null,
+      "levels": [
+        {
+          "type": "level",
+          "level": 1,
+          "unlockLevel": 41,
+          "text": "咪咪表演她最喜欢的舞蹈，活力四射地跳舞，开心得不得了。第3回合起，如果咪咪在2回合内没有受到伤害，在每回合开始时使自己增加40%攻击力，效果持续3回合（无法被解除）。"
+        },
+        {
+          "type": "level",
+          "level": 2,
+          "unlockLevel": 121,
+          "text": "攻击力增幅提升为60%。"
+        },
+        {
+          "type": "level",
+          "level": 3,
+          "unlockLevel": 201,
+          "text": "攻击力增幅提升为80%。"
+        }
+      ]
+    },
+    {
+      "id": 35004,
+      "slot": "P2",
+      "name": "与猫共舞",
+      "cooldown": null,
+      "levels": [
+        {
+          "type": "level",
+          "level": 1,
+          "unlockLevel": 61,
+          "text": "舞蹈让人产生共鸣，陶醉在舞姿中的观众随着咪咪一同起舞，成为她的共犯。战斗开始时，咪咪对防御力最高的敌人与防御力最低的敌人附加「共鸣」状态（无法被解除）。当其中一方受到攻击时，另一方同时受到50%伤害。此技能在身上附带「共鸣」状态的敌人失去战斗能力后解除。"
+        },
+        {
+          "type": "level",
+          "level": 2,
+          "unlockLevel": 141,
+          "text": "「共鸣」造成的伤害提升为60%。"
+        },
+        {
+          "type": "level",
+          "level": 3,
+          "unlockLevel": 221,
+          "text": "「共鸣」造成的伤害提升为80%。"
+        }
+      ]
+    }
+  ],
+  "exclusiveEffects": [
+    {
+      "level": 1,
+      "text": "强化野性的利爪，造成的物理伤害提升为攻击力×340%。"
+    },
+    {
+      "level": 2,
+      "text": "强化夜猫华尔兹，「护盾」的附加目标增加为咪咪与生命值百分比最低的友军。"
+    },
+    {
+      "level": 3,
+      "text": "强化夜猫华尔兹，获得的「护盾」值提升为技能总伤害×30%。"
+    }
+  ],
+  "exclusivePassive": {
+    "id": 114,
+    "name": "猫咪的小手",
+    "rarity": "LR",
+    "rarityFlags": 512,
+    "level": 240,
+    "parameters": [
+      {
+        "name": "攻击力",
+        "growth": false,
+        "value": 18,
+        "percent": true
+      },
+      {
+        "name": "暴击",
+        "growth": false,
+        "value": 10,
+        "percent": true
+      },
+      {
+        "name": "物魔防御穿透",
+        "growth": false,
+        "value": 7000,
+        "percent": false
+      }
+    ]
+  }
+}
